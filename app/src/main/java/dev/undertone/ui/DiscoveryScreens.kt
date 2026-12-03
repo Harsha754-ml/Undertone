@@ -23,10 +23,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.undertone.core.Recording
 import dev.undertone.core.SourceResult
 import dev.undertone.core.searchRank
+import dev.undertone.core.Discovery
 import dev.undertone.data.Track
+import dev.undertone.network.CATALOG
 import dev.undertone.network.JAMENDO
 import dev.undertone.network.httpsUrl
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
@@ -39,6 +42,9 @@ import kotlinx.coroutines.withContext
     val recent by model.recent.collectAsStateWithLifecycle()
     val keyboard = LocalSoftwareKeyboardController.current
     var language by rememberSaveable { mutableStateOf("All") }
+    var provider by rememberSaveable { mutableStateOf("All sources") }
+    var downloadable by rememberSaveable { mutableStateOf(false) }
+    var versions by remember { mutableStateOf<Recording?>(null) }
     val visible by produceState(emptyList<Track>(), tracks, query, language) {
         value = if (query.isBlank()) emptyList() else withContext(Dispatchers.Default) {
             tracks.asSequence().filter { language == "All" || it.language.equals(language, true) }
@@ -49,8 +55,10 @@ import kotlinx.coroutines.withContext
                 .filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }.take(25).toList()
         }
     }
-    val languages = (tracks.map { it.language } + result.items.map { it.recording.language })
-        .filter(String::isNotBlank).distinct().sorted()
+    val languages = remember(tracks, result.items) {
+        (tracks.map { it.language } + result.items.map { it.recording.language }).filter(String::isNotBlank).distinct().sorted()
+    }
+    val providers = remember(result.items) { result.items.map(SourceResult::provider).distinct().sorted() }
     fun search(value: String) {
         keyboard?.hide()
         model.search(value)
@@ -88,22 +96,36 @@ import kotlinx.coroutines.withContext
             item { SectionHeading("Online") }
             if (result.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
             if (result.info.isNotBlank()) item { Detail(result.info) }
-            val online = result.items.filter { language == "All" || it.recording.language.equals(language, true) }
-            if (!result.loading && result.items.isNotEmpty() && online.isEmpty()) item { Detail("No online matches in this language.") }
+            if (providers.isNotEmpty()) item {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    item { FilterChip(downloadable, { downloadable = !downloadable }, label = { Text("Downloadable") }) }
+                    items(listOf("All sources") + providers) { value ->
+                        FilterChip(provider == value, { provider = value }, label = { Text(value) })
+                    }
+                }
+            }
+            val online = result.items.filter {
+                (language == "All" || it.recording.language.equals(language, true)) &&
+                    (provider !in providers || it.provider == provider) && (!downloadable || it.resource.isNotBlank())
+            }
+            if (!result.loading && result.items.isNotEmpty() && online.isEmpty()) item { Detail("No online results match these filters.") }
             if (!result.loading && result.items.isEmpty() && result.info.isBlank()) item { Detail("Submit your query to search online.") }
-            items(online) { source -> SourceCard(source, model) }
+            items(online, key = { "${it.provider}:${it.resource.ifBlank { it.external }}" }) { source ->
+                SourceCard(source, model, versions = { versions = source.recording })
+            }
         }
     }
+    versions?.let { recording -> VersionsDialog(recording, model) { versions = null } }
 }
 
 private fun MusicViewModel.searchIfEmpty(query: String) {
     if (query.isBlank()) search("")
 }
 
-@Composable internal fun SourceCard(source: SourceResult, model: MusicViewModel, target: Recording = source.recording) {
+@Composable internal fun SourceCard(source: SourceResult, model: MusicViewModel, versions: (() -> Unit)? = null) {
     val context = LocalContext.current
     val preview by model.previewing.collectAsStateWithLifecycle()
-    var quality by rememberSaveable { mutableStateOf(false) }
+    var quality by rememberSaveable(source.recording.title, source.resource) { mutableStateOf(false) }
     OutlinedCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -115,22 +137,79 @@ private fun MusicViewModel.searchIfEmpty(query: String) {
                 httpsUrl(source.preview) != null -> "Preview only"
                 else -> "External listing"
             }).filter(String::isNotBlank).joinToString(" · "))
+            val details = listOf(source.recording.year, source.recording.durationMs.takeIf { it > 0 }?.let(::timeLabel).orEmpty(),
+                source.quality.takeIf { source.provider != JAMENDO }.orEmpty()).filter(String::isNotBlank)
+            if (details.isNotEmpty()) Detail(details.joinToString(" · "))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (source.resource.isNotBlank()) Button(onClick = {
-                    if (source.provider == JAMENDO) quality = true else model.download(source, target)
+                    if (source.provider == JAMENDO) quality = true else model.download(source, source.recording)
                 }) { Text("Download") }
                 if (httpsUrl(source.preview) != null) TextButton(onClick = { model.preview(source.preview) }) {
                     Text(if (preview == source.preview) "Stop" else "Preview")
                 }
                 if (httpsUrl(source.external) != null) TextButton(onClick = { openExternal(context, source.external, model) }) { Text("Open") }
+                if (versions != null && source.provider == CATALOG && source.recording.mbid.isNotBlank()) {
+                    TextButton(onClick = versions) { Text("Versions") }
+                }
             }
         }
     }
     if (quality) AlertDialog(onDismissRequest = { quality = false }, title = { Text("Download format") },
-        text = { Text("Jamendo provides these versions of the track.") },
-        confirmButton = { TextButton(onClick = { model.download(source, target, "flac"); quality = false }) { Text("FLAC") } },
-        dismissButton = { TextButton(onClick = { model.download(source, target, "mp32"); quality = false }) { Text("MP3") } }
+        text = {
+            Column {
+                Detail("Choose a format. Undertone checks that the provider returns the selected format.")
+                TextButton(onClick = { model.download(source, source.recording, "flac"); quality = false }) { Text("FLAC") }
+                TextButton(onClick = { model.download(source, source.recording, "mp32"); quality = false }) { Text("MP3") }
+            }
+        },
+        confirmButton = { TextButton(onClick = { quality = false }) { Text("Cancel") } }
     )
+}
+
+@Composable private fun VersionsDialog(seed: Recording, model: MusicViewModel, close: () -> Unit) {
+    var discovery by remember(seed) { mutableStateOf<Discovery?>(null) }
+    var selected by remember(seed) { mutableStateOf<Recording?>(null) }
+    var matches by remember(seed) { mutableStateOf<OnlineSearch?>(null) }
+    var error by remember(seed) { mutableStateOf("") }
+    LaunchedEffect(seed) {
+        try {
+            discovery = model.versions(seed)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            error = "MusicBrainz could not load recording relationships. Try again when online."
+        }
+    }
+    LaunchedEffect(selected) {
+        val value = selected ?: return@LaunchedEffect
+        matches = OnlineSearch(loading = true)
+        matches = model.sourcesFor(value)
+    }
+    AlertDialog(onDismissRequest = close, title = { Text("Recording versions") },
+        text = {
+            LazyColumn(Modifier.heightIn(max = 405.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                val result = discovery
+                if (result == null && error.isBlank()) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                if (error.isNotBlank()) item { Detail(error) }
+                if (result != null) {
+                    if (result.alternatives.isEmpty()) item { Detail("MusicBrainz lists no verified language versions.") }
+                    items(listOf(result.original) + result.alternatives, key = { it.mbid.ifBlank { it.title } }) { recording ->
+                        OutlinedCard(onClick = { selected = recording }, modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(10.dp)) {
+                                Text(recording.title, style = MaterialTheme.typography.titleSmall)
+                                Detail(listOf(recording.artist, recording.language, recording.evidence).filter(String::isNotBlank).joinToString(" · "))
+                            }
+                        }
+                    }
+                    matches?.let { outcomes ->
+                        if (outcomes.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                        if (outcomes.info.isNotBlank()) item { Detail(outcomes.info) }
+                        items(outcomes.items) { SourceCard(it, model) }
+                    }
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = close) { Text("Close") } })
 }
 
 private fun openExternal(context: android.content.Context, link: String, model: MusicViewModel) {

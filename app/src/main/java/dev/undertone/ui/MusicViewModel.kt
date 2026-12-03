@@ -88,6 +88,8 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     private var queueSnapshot: List<String> = emptyList()
     private val mutableShortcut = MutableStateFlow<dev.undertone.navigation.AppShortcut?>(null)
     internal val shortcut = mutableShortcut.asStateFlow()
+    private val mutableSharedLink = MutableStateFlow<String?>(null)
+    internal val sharedLink = mutableSharedLink.asStateFlow()
 
     init {
         future.addListener({
@@ -141,6 +143,19 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     internal fun consumeShortcut(action: dev.undertone.navigation.AppShortcut) {
         if (mutableShortcut.value == action) mutableShortcut.value = null
     }
+
+    internal fun receiveSharedLink(text: String) {
+        val link = Regex("https://[^\\s<>]+", RegexOption.IGNORE_CASE).find(text.take(8_000))
+            ?.value?.trimEnd('.', ',', ')', ']', '"', '\'')?.take(1_800)
+        if (link.isNullOrBlank()) {
+            notify("The shared message does not contain an HTTPS link.")
+            return
+        }
+        mutableSharedLink.value = link
+        requestShortcut(dev.undertone.navigation.AppShortcut.Downloads)
+    }
+
+    internal fun clearSharedLink() { mutableSharedLink.value = null }
 
     fun shuffleAll() = launchAction {
         val local = dao.allTracks().filterNot { it.folder in settings.value.hiddenFolders }
@@ -279,6 +294,15 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
                 if (results.items.isEmpty()) "No online results." else ""
             })
         }
+    }
+
+    internal suspend fun versions(recording: Recording) = app.musicBrainz.discover(recording)
+
+    internal suspend fun sourcesFor(recording: Recording): OnlineSearch {
+        val results = app.search.search(recording.title, settings.value, recording)
+        return OnlineSearch(items = results.items, info = results.errors.joinToString("\n").ifBlank {
+            if (results.items.isEmpty()) "No configured provider returned an authorized match for this recording." else ""
+        })
     }
 
     fun download(result: SourceResult, target: Recording, format: String = "") = launchAction {

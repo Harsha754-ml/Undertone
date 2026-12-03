@@ -37,7 +37,7 @@ import dev.undertone.transfer.TransferViewModel
             when (val phase = state) {
                 TransferState.Idle -> {
                     item { Text("Bring a playlist over", style = MaterialTheme.typography.displaySmall) }
-                    item { Detail("Choose a Spotify data export, CSV, JSON or M3U playlist. Undertone checks the tracks against music on this device.") }
+                    item { Detail("Choose a Spotify data export, TuneMyMusic CSV, TXT, JSON, M3U, or PLS file. Undertone checks it against music on this device.") }
                     item { Button(onClick = choose) { Text("Choose playlist file") } }
                     item { Detail("Playlist files carry track information. Unresolved tracks are saved so you can add their audio later.") }
                 }

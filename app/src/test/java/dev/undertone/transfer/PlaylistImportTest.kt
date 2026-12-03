@@ -37,9 +37,20 @@ class PlaylistImportTest {
         assertEquals(PlaylistSong("One", "Band", "Album"), playlists.first().songs.single())
     }
 
-    @Test fun rejectsMalformedAndMultiPlaylistCsv() {
+    @Test fun rejectsMalformedCsvAndGroupsAnExportByPlaylist() {
         assertThrows(IllegalArgumentException::class.java) { PlaylistFiles.parse("bad.csv", "title,artist\n\"unfinished") }
-        assertThrows(IllegalArgumentException::class.java) { PlaylistFiles.parse("bad.csv", "playlist,title\nOne,A\nTwo,B") }
+        val playlists = PlaylistFiles.read("export.csv", "Playlist name,Track name,Artist name\nOne,A,Artist\nTwo,B,Band\nOne,C,Band")
+        assertEquals(listOf("One", "Two"), playlists.map { it.name })
+        assertEquals(listOf("A", "C"), playlists.first().songs.map { it.title })
+    }
+
+    @Test fun readsLikedTracksAndTextExports() {
+        val liked = PlaylistFiles.parse("YourLibrary.json", """{"tracks":[{"track":"One","artist":"Band","album":"Live"}]}""")
+        assertEquals(PlaylistSong("One", "Band", "Live"), liked.songs.single())
+        val text = PlaylistFiles.parse("Favorites.txt", "Band - One\nOnly title")
+        assertEquals(listOf(PlaylistSong("One", "Band"), PlaylistSong("Only title")), text.songs)
+        val pls = PlaylistFiles.parse("Favorites.pls", "[playlist]\nFile2=b.mp3\nFile1=a.mp3\nTitle1=Band - One\nLength1=120")
+        assertEquals(listOf(PlaylistSong("One", "Band", durationMs = 120_000), PlaylistSong("b")), pls.songs)
     }
 
     @Test fun requiresReviewForTitleOnlyAndSharedTitles() {

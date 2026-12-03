@@ -1,0 +1,50 @@
+package dev.undertone.download
+
+import dev.undertone.data.Preferences
+import dev.undertone.network.*
+import okhttp3.Request
+
+internal data class DownloadSelection(val source: String, val resource: String, val origin: String, val format: String)
+
+internal interface DownloadProvider {
+    val name: String
+    val authenticated: Boolean get() = false
+    val refreshesLinks: Boolean get() = false
+    suspend fun request(selection: DownloadSelection, settings: Preferences): Request
+}
+
+internal class DownloadProviders(http: Http) {
+    private val sources = listOf(DirectProvider, JamendoProvider(http), PersonalServerProvider(http)).associateBy { it.name }
+
+    fun resolve(name: String): DownloadProvider = sources[name] ?: throw ServiceError("This source does not offer downloads.")
+
+    private object DirectProvider : DownloadProvider {
+        override val name = DIRECT
+
+        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request =
+            Request.Builder().url(httpsUrl(selection.resource) ?: throw ServiceError("Use a valid HTTPS audio link.")).build()
+    }
+
+    private class JamendoProvider(private val http: Http) : DownloadProvider {
+        override val name = JAMENDO
+        override val refreshesLinks = true
+
+        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request {
+            if (settings.jamendo.isBlank()) throw ServiceError("Set the Jamendo client ID before downloading.")
+            if (selection.format !in setOf("", "mp32", "flac")) throw ServiceError("This quality option is unavailable.")
+            return JamendoSource(http, settings.jamendo).download(selection.resource, selection.format.ifBlank { "mp32" })
+        }
+    }
+
+    private class PersonalServerProvider(private val http: Http) : DownloadProvider {
+        override val name = SERVER
+        override val authenticated = true
+
+        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request {
+            if (selection.origin != serverIdentity(settings.server, settings.serverUser)) {
+                throw ServiceError("Restore the original HTTPS server settings or search again.")
+            }
+            return SubsonicSource(http, settings).download(selection.resource)
+        }
+    }
+}

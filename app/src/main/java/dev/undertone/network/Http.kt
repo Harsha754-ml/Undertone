@@ -57,18 +57,6 @@ class Http {
         }
     }
 
-    suspend fun open(request: Request, authenticated: Boolean): Response =
-        suspendCancellableCoroutine { continuation ->
-            val call = (if (authenticated) client.newBuilder().followRedirects(false).build() else client).newCall(request)
-            continuation.invokeOnCancellation { call.cancel() }
-            call.enqueue(object : Callback {
-                override fun onFailure(call: Call, e: IOException) = continuation.resumeWithException(e)
-                override fun onResponse(call: Call, response: Response) {
-                    continuation.resume(response) { _, unused, _ -> unused.close() }
-                }
-            })
-        }
-
     private companion object { const val MAX_JSON_BYTES = 4L * 1024 * 1024 }
 }
 

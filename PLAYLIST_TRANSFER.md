@@ -7,9 +7,10 @@ Open **Playlists → Transfer playlist** and choose an unzipped export file. Rev
 | Format | What Undertone reads |
 | --- | --- |
 | Spotify account data JSON | Music playlist names and track metadata from the playlists array in files such as Playlist1.json. Pick one playlist when the file contains several. |
-| CSV | A header with `title` or `Track Name`. Optional fields include artist, album, ISRC, duration in milliseconds, and playlist name. Quoted CSV fields are supported. Supply one playlist per CSV file. |
-| Generic JSON | An object with `name` and a `tracks` array, or an array of tracks on its own. Each track uses `title`, with optional `artist`, `album`, `isrc`, and `durationMs`. |
+| CSV, including TuneMyMusic exports | A header with `title` or `Track Name`. Optional fields include artist, album, ISRC, duration in milliseconds, and playlist name. When a file names multiple playlists, choose one to review. |
+| Generic and saved-track JSON | An object with `name` and a `tracks` array, or an array of tracks on its own. Each track can use `title` or the Spotify saved-track field `track`, with optional `artist`, `album`, `isrc`, and `durationMs`. |
 | M3U and M3U8 | Extended track labels or filenames. Paths and URLs serve as metadata references. Undertone matches the audio already in its library. |
+| TXT and PLS | Plain titles or `Artist - Title` lines in TXT. PLS uses track titles and file references in index order. |
 
 ```csv
 playlist,title,artist,album,isrc,duration_ms
@@ -20,4 +21,4 @@ The importer accepts UTF-8 files up to 2 MB and up to 5,000 entries per playlist
 
 ## Service integrations
 
-Spotify import uses account export files. Web links and OAuth are pending. Apple Music, YouTube Music and Amazon Music have no direct adapter in V2. If you already have a compatible CSV, generic JSON or M3U export, you can use that file regardless of its source. Playlists describe track metadata and do not supply audio.
+Spotify import uses account export files. For TuneMyMusic select **Export to file → CSV**, then open the CSV from **Transfer playlist**. Direct web-link and account integrations remain pending. The same file workflow works for exports prepared from Apple Music, YouTube Music, Amazon Music or other services. Add the audio separately. [TuneMyMusic export help](https://www.tunemymusic.com/help?fsource=spotify)

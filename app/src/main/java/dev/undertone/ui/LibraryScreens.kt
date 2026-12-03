@@ -70,7 +70,8 @@ import dev.undertone.network.httpsUrl
 @Composable internal fun DownloadsScreen(model: MusicViewModel, importAudio: () -> Unit, modifier: Modifier) {
     val jobs by model.downloads.collectAsStateWithLifecycle()
     val imports by model.imports.state.collectAsStateWithLifecycle()
-    val prefs by model.settings.collectAsStateWithLifecycle()
+    val sharedLink by model.sharedLink.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     var direct by remember { mutableStateOf(false) }
     LazyColumn(modifier, contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -104,8 +105,17 @@ import dev.undertone.network.httpsUrl
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     TrackLabel(job.title, job.source)
                     val status = when (job.state) {
-                        WorkInfo.State.RUNNING -> if (job.progress >= 0) "Downloading · ${job.progress}%" else "Downloading"
-                        WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> if (prefs.wifiOnly) "Queued · unmetered network required" else "Queued"
+                        WorkInfo.State.RUNNING -> when {
+                            job.validating -> "Verifying audio"
+                            job.engine.isBlank() -> "Preparing download"
+                            job.progress >= 0 -> "Downloading · ${job.progress}%"
+                            else -> "Downloading"
+                        }
+                        WorkInfo.State.ENQUEUED, WorkInfo.State.BLOCKED -> when {
+                            job.attempts > 0 -> "Waiting to retry"
+                            job.unmetered -> "Queued · unmetered network required"
+                            else -> "Queued"
+                        }
                         WorkInfo.State.SUCCEEDED -> job.message.ifBlank { "Saved to your library" }
                         WorkInfo.State.FAILED -> job.message.ifBlank { "Download failed" }
                         WorkInfo.State.CANCELLED -> "Cancelled"
@@ -113,6 +123,15 @@ import dev.undertone.network.httpsUrl
                     Detail(status)
                     if (job.state == WorkInfo.State.RUNNING) {
                         TransferProgress(job.progress)
+                        if (!job.validating && job.bytes > 0) {
+                            val received = Formatter.formatShortFileSize(context, job.bytes)
+                            val size = if (job.total > 0) "$received / ${Formatter.formatShortFileSize(context, job.total)}" else received
+                            val speed = job.speed.takeIf { it > 0 }?.let { "${Formatter.formatShortFileSize(context, it)}/s" }
+                            val remaining = if (job.speed > 0 && job.total > job.bytes) {
+                                timeLabel((job.total - job.bytes) * 1_000L / job.speed) + " left"
+                            } else null
+                            Detail(listOfNotNull(size, speed, remaining).joinToString(" · "))
+                        }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (job.state.isFinished && job.state != WorkInfo.State.SUCCEEDED) TextButton(onClick = { model.retry(job.id) }) { Text("Retry") }
@@ -123,7 +142,12 @@ import dev.undertone.network.httpsUrl
             }
         }
     }
-    if (direct) DirectLinkDialog({ direct = false }, { model.direct(it); direct = false })
+    if (direct || sharedLink != null) {
+        val close = { direct = false; model.clearSharedLink() }
+        key(sharedLink) {
+            DirectLinkDialog(close, { model.direct(it); close() }, initial = sharedLink.orEmpty())
+        }
+    }
 }
 
 @Composable private fun TransferProgress(percent: Int) {
@@ -138,16 +162,23 @@ import dev.undertone.network.httpsUrl
 
 @Composable internal fun DirectLinkDialog(
     onDismiss: () -> Unit, onSubmit: (String) -> Unit,
-    description: String = "Download an audio file from an HTTPS link you are authorized to use."
+    description: String = "Use a direct HTTPS link to audio you are authorized to download.",
+    initial: String = ""
 ) {
-    var value by rememberSaveable { mutableStateOf("") }
+    var value by rememberSaveable { mutableStateOf(initial) }
+    val url = httpsUrl(value)
+    val serviceLink = url?.let { target ->
+        val hosts = listOf("spotify.com", "youtube.com", "youtu.be", "music.apple.com", "music.amazon.com",
+            "tidal.com", "deezer.com", "soundcloud.com", "tunemymusic.com")
+        hosts.any { target.host == it || target.host.endsWith(".$it") }
+    } == true
     AlertDialog(onDismissRequest = onDismiss, title = { Text("Download audio") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Detail(description)
+                Detail(if (serviceLink) "This service link opens a song, album, or playlist. Use a playlist export for transfer or search Undertone for an authorized audio source." else description)
                 OutlinedTextField(value, { value = it.take(1800) }, label = { Text("HTTPS audio URL") }, singleLine = true)
             }
         },
-        confirmButton = { Button(onClick = { onSubmit(value) }, enabled = httpsUrl(value) != null) { Text("Queue download") } },
+        confirmButton = { Button(onClick = { onSubmit(value) }, enabled = url != null && !serviceLink) { Text("Queue download") } },
         dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
 }

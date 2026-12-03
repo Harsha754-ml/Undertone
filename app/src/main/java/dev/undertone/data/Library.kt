@@ -15,6 +15,7 @@ import dev.undertone.core.Recording
 import dev.undertone.network.ServiceError
 import java.io.File
 import java.io.InputStream
+import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -25,6 +26,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+
+data class SavedAudio(val track: Track, val reused: Boolean)
 
 class Library(private val context: Context, val dao: LibraryDao) {
     private val resolver = context.contentResolver
@@ -49,7 +52,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
                     if (size > 0) progress((bytes * 100 / size).toInt().coerceIn(0, 99))
                 }
             } ?: throw ServiceError("Could not open this audio file.")
-            save(temporary, Recording(""), name, shared = false, folderStyle = "")
+            save(temporary, Recording(""), name, shared = false, folderStyle = "").track
         } finally {
             temporary.delete()
         }
@@ -91,8 +94,9 @@ class Library(private val context: Context, val dao: LibraryDao) {
     fun temporaryAudio(): File = File.createTempFile("audio-", ".part", context.cacheDir)
 
     suspend fun save(
-        file: File, hint: Recording, filename: String, shared: Boolean, folderStyle: String
-    ): Track = withContext(Dispatchers.IO) {
+        file: File, hint: Recording, filename: String, shared: Boolean, folderStyle: String,
+        expectedFormat: String = ""
+    ): SavedAudio = withContext(Dispatchers.IO) {
         val digest = MessageDigest.getInstance("SHA-256")
         file.inputStream().use { input ->
             val buffer = ByteArray(64 * 1024)
@@ -109,12 +113,15 @@ class Library(private val context: Context, val dao: LibraryDao) {
         val recordingKey = hint.mbid.takeIf(String::isNotBlank)?.let { "mbid:$it" }
             ?: hint.isrc.takeIf(String::isNotBlank)?.let { "isrc:${it.replace("-", "").uppercase()}" }
         writing.withLock {
-            val existing = dao.byHash(hash) ?: recordingKey?.let { dao.byRecording(it) }
+            val existing = dao.byHash(hash)
             if (existing != null) {
-                if (canOpen(existing.uri.toUri())) return@withLock existing
+                if (canOpen(existing.uri.toUri())) {
+                    checkSelection(existing.format, existing.durationMs, hint.durationMs, expectedFormat)
+                    return@withLock SavedAudio(existing, reused = true)
+                }
                 dao.deleteTrack(existing.id)
             }
-            val metadata = readTrack(id, Uri.fromFile(file), filename, hint, hash, file.length(), mime)
+            val metadata = readTrack(id, Uri.fromFile(file), filename, hint, hash, file.length(), mime, expectedFormat)
                 .copy(recordingId = recordingKey.orEmpty())
             val targetName = safeComponent(metadata.title, "Track") + "." + metadata.format
             val primary = shared && Build.VERSION.SDK_INT >= 29
@@ -145,7 +152,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
                     }
                     check(dao.insertTrack(stored) != -1L) { "Could not save the library entry." }
                     persisted = true
-                    stored
+                    SavedAudio(stored, reused = false)
                 }
             } finally {
                 if (!persisted) {
@@ -182,14 +189,23 @@ class Library(private val context: Context, val dao: LibraryDao) {
     }
 
     private fun readTrack(
-        id: String, uri: Uri, filename: String, hint: Recording, hash: String?, size: Long, mimeHint: String
+        id: String, uri: Uri, filename: String, hint: Recording, hash: String?, size: Long, mimeHint: String,
+        expectedFormat: String = ""
     ): Track {
         val extractor = MediaExtractor()
         val audioFormat = try {
             extractor.setDataSource(context, uri, null)
-            (0 until extractor.trackCount).map(extractor::getTrackFormat)
-                .firstOrNull { it.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
+            val (index, format) = (0 until extractor.trackCount).asSequence().map { it to extractor.getTrackFormat(it) }
+                .firstOrNull { (_, format) -> format.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
                 ?: throw ServiceError("This file does not contain a supported audio track.")
+            if (hash != null) {
+                extractor.selectTrack(index)
+                if (extractor.sampleTime < 0 || extractor.sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED != 0 ||
+                    extractor.readSampleData(ByteBuffer.allocate(512 * 1024), 0) <= 0) {
+                    throw ServiceError("The audio stream is empty, damaged, or encrypted.")
+                }
+            }
+            format
         } finally {
             extractor.release()
         }
@@ -202,6 +218,8 @@ class Library(private val context: Context, val dao: LibraryDao) {
             if (duration <= 0) throw ServiceError("This audio file is empty or damaged.")
             val contentSize = size.takeIf { it > 0 } ?: resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } ?: 0
             val mime = mimeHint.ifBlank { tag(MediaMetadataRetriever.METADATA_KEY_MIMETYPE) }
+            val format = extensionFor(mime, filename, audioFormat.getString(MediaFormat.KEY_MIME).orEmpty())
+            checkSelection(format, duration, hint.durationMs, expectedFormat)
             val artwork = runCatching {
                 metadata.embeddedPicture?.takeIf { it.size <= 8 * 1024 * 1024 }?.let { data ->
                     val dir = File(context.filesDir, "artwork").apply { mkdirs() }
@@ -219,11 +237,20 @@ class Library(private val context: Context, val dao: LibraryDao) {
                 year = tag(MediaMetadataRetriever.METADATA_KEY_YEAR).ifBlank { hint.year },
                 durationMs = duration, size = contentSize.coerceAtLeast(0),
                 bitrate = tag(MediaMetadataRetriever.METADATA_KEY_BITRATE).toLongOrNull() ?: 0,
-                format = extensionFor(mime, filename, audioFormat.getString(MediaFormat.KEY_MIME).orEmpty()),
+                format = format,
                 artwork = artwork, sha256 = hash, language = hint.language, folder = mediaFolder(uri)
             )
         } finally {
             metadata.release()
+        }
+    }
+
+    private fun checkSelection(format: String, duration: Long, expectedDuration: Long, expectedFormat: String) {
+        if (expectedFormat.isNotBlank() && expectedFormat != format) {
+            throw ServiceError("The provider returned a different audio format. Choose another available quality.")
+        }
+        if (expectedDuration > 0 && kotlin.math.abs(duration - expectedDuration) > 3_000) {
+            throw ServiceError("The audio duration differs from the selected recording. Select the correct source and try again.")
         }
     }
 

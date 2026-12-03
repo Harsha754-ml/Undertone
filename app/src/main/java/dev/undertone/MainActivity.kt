@@ -39,6 +39,10 @@ class MainActivity : ComponentActivity() {
 
     private fun handleIntent(intent: Intent) {
         AppShortcut.from(intent.action)?.let(model::requestShortcut)
+        if (intent.action == Intent.ACTION_SEND && intent.type == "text/plain") {
+            model.receiveSharedLink(intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
+            return
+        }
         if (intent.type?.startsWith("audio/") != true) return
         val files = when (intent.action) {
             Intent.ACTION_SEND -> listOfNotNull(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri::class.java))

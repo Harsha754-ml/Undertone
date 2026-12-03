@@ -68,7 +68,6 @@ interface LibraryDao {
     @Query("SELECT * FROM Track ORDER BY addedAt DESC") suspend fun allTracks(): List<Track>
     @Query("SELECT * FROM Track WHERE id = :id") suspend fun track(id: String): Track?
     @Query("SELECT * FROM Track WHERE sha256 = :hash LIMIT 1") suspend fun byHash(hash: String): Track?
-    @Query("SELECT * FROM Track WHERE recordingId = :recordingId LIMIT 1") suspend fun byRecording(recordingId: String): Track?
     @Insert(onConflict = OnConflictStrategy.IGNORE) suspend fun insertTrack(track: Track): Long
     @Query("DELETE FROM Track WHERE id = :id") suspend fun deleteTrack(id: String)
     @Query("UPDATE Track SET favorite = NOT favorite WHERE id = :id") suspend fun favorite(id: String)

@@ -46,21 +46,24 @@ internal object PlaylistFiles {
             }
         }
         val parsed = when (filename.substringAfterLast('.', "").lowercase()) {
-            "json" -> json(name, contents)
-            "m3u", "m3u8" -> m3u(name, contents)
+            "json" -> listOf(json(name, contents))
+            "m3u", "m3u8" -> listOf(m3u(name, contents))
             "csv" -> csv(name, contents)
+            "txt" -> listOf(plain(name, contents))
+            "pls" -> listOf(pls(name, contents))
             else -> when {
-                contents.startsWith("#EXTM3U") -> m3u(name, contents)
-                contents.startsWith("{") || contents.startsWith("[") -> json(name, contents)
-                else -> error("Choose a CSV, JSON, M3U or M3U8 playlist.")
+                contents.startsWith("#EXTM3U") -> listOf(m3u(name, contents))
+                contents.startsWith("[playlist]", true) -> listOf(pls(name, contents))
+                contents.startsWith("{") || contents.startsWith("[") -> listOf(json(name, contents))
+                else -> error("Choose a CSV, TXT, JSON, M3U, M3U8 or PLS playlist.")
             }
         }
-        require(parsed.songs.isNotEmpty()) { "This file contains no tracks." }
-        require(parsed.songs.size <= maxSongs) { "Split this playlist into files of 5,000 tracks or fewer." }
-        return listOf(parsed.copy(name = parsed.name.take(120)))
+        require(parsed.isNotEmpty() && parsed.any { it.songs.isNotEmpty() }) { "This file contains no tracks." }
+        require(parsed.all { it.songs.size <= maxSongs }) { "Split playlists into 5,000 tracks or fewer." }
+        return parsed.filter { it.songs.isNotEmpty() }.map { it.copy(name = it.name.take(120)) }
     }
 
-    private fun csv(name: String, text: String): PlaylistDocument {
+    private fun csv(name: String, text: String): List<PlaylistDocument> {
         val rows = csvRows(text)
         val header = rows.firstOrNull()?.map(::normalized).orEmpty()
         fun index(vararg names: String) = header.indexOfFirst { it in names }
@@ -71,15 +74,13 @@ internal object PlaylistFiles {
         val isrc = index("isrc")
         val duration = index("duration ms", "duration milliseconds", "durationms")
         require(title >= 0) { "Add a title column to the CSV header. Artist, album and ISRC are optional." }
-        val data = rows.drop(1)
-        val names = data.mapNotNull { it.getOrNull(playlist)?.trim()?.takeIf(String::isNotBlank) }.distinct()
-        require(names.size <= 1) { "Export one playlist per file, then import each file separately." }
-        return PlaylistDocument(names.singleOrNull() ?: name, data.mapNotNull { row ->
+        val grouped = rows.drop(1).groupBy { it.getOrNull(playlist).orEmpty().trim().ifBlank { name } }
+        return grouped.map { (label, data) -> PlaylistDocument(label, data.mapNotNull { row ->
             fun cell(column: Int) = row.getOrNull(column).orEmpty().trim().take(250)
             cell(title).takeIf(String::isNotBlank)?.let {
                 PlaylistSong(it, cell(artist), cell(album), cell(isrc), cell(duration).toLongOrNull()?.coerceAtLeast(0) ?: 0)
             }
-        })
+        }) }
     }
 
     private fun json(name: String, text: String): PlaylistDocument {
@@ -90,13 +91,49 @@ internal object PlaylistFiles {
         val songs = List(entries.length(), entries::optJSONObject).mapNotNull { row ->
             row ?: return@mapNotNull null
             fun field(key: String) = if (row.isNull(key)) "" else row.optString(key).trim().take(250)
-            val title = field("title").ifBlank { field("name") }
+            val title = field("title").ifBlank { field("name") }.ifBlank { field("track") }
             if (title.isBlank()) null else PlaylistSong(
                 title, field("artist"), field("album"), field("isrc"), row.optLong("durationMs").coerceAtLeast(0)
             )
         }
         return PlaylistDocument(root?.optString("name").orEmpty().trim().ifBlank { name }, songs)
     }
+
+    private fun plain(name: String, text: String): PlaylistDocument = PlaylistDocument(
+        name, text.lineSequence().map(String::trim).filter { it.isNotBlank() && !it.startsWith("#") }
+            .take(maxSongs + 1).map(::trackLabel).toList()
+    )
+
+    private fun pls(name: String, text: String): PlaylistDocument {
+        require(text.lineSequence().firstOrNull()?.trim().equals("[playlist]", true)) { "The PLS header is missing." }
+        val titles = mutableMapOf<Int, String>()
+        val paths = sortedMapOf<Int, String>()
+        val lengths = mutableMapOf<Int, Long>()
+        text.lineSequence().drop(1).forEach { line ->
+            val (field, number) = plsField.matchEntire(line.substringBefore('=').trim())?.destructured
+                ?: return@forEach
+            val index = number.toIntOrNull()?.takeIf { it in 1..maxSongs } ?: return@forEach
+            val value = line.substringAfter('=', "").trim().take(1_800)
+            when (field.lowercase()) {
+                "title" -> titles[index] = value
+                "file" -> paths[index] = value
+                "length" -> value.toLongOrNull()?.takeIf { it in 1..86_400 }?.let { lengths[index] = it * 1000 }
+            }
+        }
+        val songs = paths.mapNotNull { (index, path) ->
+            val label = titles[index].orEmpty().ifBlank { path.substringBefore('?').replace('\\', '/').substringAfterLast('/').substringBeforeLast('.') }
+            label.takeIf(String::isNotBlank)?.let { trackLabel(it).copy(durationMs = lengths[index] ?: 0) }
+        }
+        return PlaylistDocument(name, songs)
+    }
+
+    private fun trackLabel(label: String): PlaylistSong {
+        val separator = label.indexOf(" - ")
+        return if (separator > 0) PlaylistSong(label.substring(separator + 3).trim().take(250), label.substring(0, separator).trim().take(250))
+        else PlaylistSong(label.take(250))
+    }
+
+    private val plsField = Regex("(File|Title|Length)([0-9]+)", RegexOption.IGNORE_CASE)
 
     private fun m3u(name: String, text: String): PlaylistDocument {
         var playlist = name

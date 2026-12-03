@@ -1,0 +1,7 @@
+# Third-party components
+
+The project uses AndroidX, Media3, Compose, Room, WorkManager, Kotlin coroutines, OkHttp and Coil. See their upstream Apache 2.0 notices and the pinned versions in [the app build file](app/build.gradle.kts). JUnit 4 and the standalone JSON library are JVM test dependencies. [Existing dependency notes](DEPENDENCIES.md)
+
+The Android HTTPS implementation comes from the device platform. V3 bundles no yt-dlp, youtubedl-android, Seal, FFmpeg or aria2 binaries or copied implementation. See [the engine evaluation](DOWNLOAD_ENGINE.md).
+
+Undertone's project license remains a maintainer decision. Third-party licenses apply independently to their components.

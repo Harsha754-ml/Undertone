@@ -20,10 +20,12 @@ Room schema 2 adds a table for unresolved playlist tracks with a version 1 to 2 
 
 Android document access and audio sharing feed the file import queue. Its coroutine copies and validates files sequentially. Application-scoped WorkManager handles downloads and stores their status across process restarts. Imports finish in private storage, and supported Android versions publish downloads through MediaStore. Hash comparison prevents repeated copies of byte-identical imported or downloaded audio.
 
+The download coordinator separates provider requests from HTTPS transports and validates resumable ranges before audio inspection and publication. Intent-based link shares open a confirmation screen. See [download engine](DOWNLOAD_ENGINE.md).
+
 Queue restoration fetches tracks in batches. The service serializes the queue when its timeline changes and samples position only during playback. Visible artwork uses Coil’s size-aware image loading. The player’s queue uses lazy rows, and scrubber updates stay inside the position component. Library filtering and grouping run off the main thread. Native splash behavior needs no fixed launch delay.
 
 ## Discovery and privacy
 
 Transfer stays on-device. A file describes tracks and never starts a download. You can search configured sources explicitly from unresolved entries. Jamendo permission is checked before downloads. OpenSubsonic requests use the configured HTTPS account, and server secrets are encrypted locally.
 
-Recognition provider and microphone capture code remain in the project. V2 exposes neither a microphone permission nor a recognition entry point.
+Recognition provider and microphone capture code remain in the project. The current build omits the microphone permission and recognition entry point.

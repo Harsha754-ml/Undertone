@@ -17,14 +17,14 @@ On macOS and Linux use `./gradlew`. Install JDK 17 and Android SDK Platform 36 w
 
 - **Import audio** copies selected audio to app storage. You can also share audio to Undertone from another Android app.
 - **Scan device** indexes existing audio through Android’s MediaStore after you grant permission.
-- **Downloads** lists the import and download queues, their progress and recovery options. Use an authorized HTTPS link, or optionally configure Jamendo or your personal OpenSubsonic server in Settings.
-- **Transfer playlist** reads a playlist export, checks it against the library and shows match confidence before you save. See [playlist transfer](PLAYLIST_TRANSFER.md).
+- **Downloads** accepts pasted or shared authorized HTTPS audio links. It shows progress and can resume compatible transfers. Jamendo and personal OpenSubsonic servers are optional.
+- **Transfer playlist** reads playlist and saved-track exports, checks them against your library and shows match confidence before you save. See [playlist transfer](PLAYLIST_TRANSFER.md).
 
 Downloads on Android 10 and later are published under Music/Undertone. Older devices save them in app storage. Metadata edits apply in the app. Uninstalling removes the private imports, preferences and database. Shared downloads remain in shared music storage.
 
 Long-press Undertone’s launcher icon for **Shuffle all** and **Open downloads**. Settings cover appearance, wallpaper or fixed accents, artwork, grouped grid or list view, start screen, sorting, folder visibility, queue restoration and control motion.
 
-Song recognition is paused in V2. The app has no microphone permission or recognition settings. Existing recognition code and history remain available for a future release.
+Song recognition remains paused. V3 keeps the recognition code and existing history for future use and omits the microphone permission.
 
 ## Project links
 
@@ -33,5 +33,11 @@ Song recognition is paused in V2. The app has no microphone permission or recogn
 - [Roadmap](ROADMAP.md)
 - [Build and device checks](TESTING.md)
 - [Contributing](CONTRIBUTING.md)
+- [Download engine](DOWNLOAD_ENGINE.md)
+- [Provider integrations](PROVIDER_INTEGRATIONS.md)
+- [V3 verification report](TEST_REPORT.md)
+- [Known limitations](KNOWN_LIMITATIONS.md)
+
+Support is voluntary and core features are free. [Sponsor Undertone on GitHub](https://github.com/sponsors/harsha754-ml)
 
 For optional online providers, use the fields in [provider configuration](provider-config.example.json). Enable downloads only from sources you have permission to use.
