@@ -1,7 +1,7 @@
 package dev.undertone.ui
 
-import android.os.Build
 import android.provider.Settings as AndroidSettings
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -56,7 +56,7 @@ private val Light = lightColorScheme(
         "AMOLED" -> Dark.copy(background = Color.Black, surface = Color.Black)
         else -> if (systemDark) Dark else Light
     }
-    val window = (LocalContext.current as? android.app.Activity)?.window
+    val window = LocalActivity.current?.window
     val view = LocalView.current
     SideEffect {
         if (window != null) {
@@ -92,7 +92,7 @@ private val Light = lightColorScheme(
 ) {
     val context = LocalContext.current
     val reduced = remember {
-        (Build.VERSION.SDK_INT >= 26 && !android.animation.ValueAnimator.areAnimatorsEnabled()) ||
+        !android.animation.ValueAnimator.areAnimatorsEnabled() ||
             AndroidSettings.Global.getFloat(context.contentResolver, AndroidSettings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
     }
     val phase = if ((active || processing) && !reduced) {

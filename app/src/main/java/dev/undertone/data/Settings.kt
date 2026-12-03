@@ -1,9 +1,11 @@
 package dev.undertone.data
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import androidx.core.content.edit
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -32,6 +34,8 @@ class Settings(context: Context) {
     private val recent = MutableStateFlow(readSearches())
     val searches = recent.asStateFlow()
 
+    // Publish the new settings only if SharedPreferences confirms the disk write.
+    @SuppressLint("UseKtx")
     @Synchronized fun save(value: Preferences) {
         val edit = prefs.edit()
         edit.putString("appearance", value.appearance)
@@ -48,7 +52,7 @@ class Settings(context: Context) {
 
     @Synchronized fun remember(query: String) {
         recent.value = (listOf(query) + recent.value.filterNot { it.equals(query, true) }).take(8)
-        prefs.edit().putString("searches", JSONArray(recent.value).toString()).apply()
+        prefs.edit { putString("searches", JSONArray(recent.value).toString()) }
     }
 
     private fun readSearches(): List<String> = runCatching {

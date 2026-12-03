@@ -1,7 +1,6 @@
 package dev.undertone.ui
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -24,6 +23,7 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.undertone.core.Recording
 import dev.undertone.core.SourceResult
@@ -320,6 +320,6 @@ private fun MusicViewModel.searchIfEmpty(query: String) {
 
 private fun openExternal(context: android.content.Context, link: String, model: MusicViewModel) {
     val url = httpsUrl(link) ?: return
-    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url.toString()))) }
+    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toString().toUri())) }
         .onFailure { model.notify("No app can open this link.") }
 }

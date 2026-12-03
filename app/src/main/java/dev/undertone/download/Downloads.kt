@@ -1,6 +1,7 @@
 package dev.undertone.download
 
 import android.content.Context
+import androidx.core.content.edit
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
@@ -76,9 +77,11 @@ class Downloads(private val app: UndertoneApplication) {
         manager.enqueueUniqueWork(unique, androidx.work.ExistingWorkPolicy.KEEP, request)
         val retry = app.getSharedPreferences("downloads", Context.MODE_PRIVATE)
         // Download data contains resource references, never provider passwords or tokens.
-        retry.edit().putString(request.id.toString(), org.json.JSONObject()
-            .put("source", result.provider).put("resource", result.resource)
-            .put("recording", recording.encode()).put("origin", origin).put("format", format).toString()).apply()
+        retry.edit {
+            putString(request.id.toString(), org.json.JSONObject()
+                .put("source", result.provider).put("resource", result.resource)
+                .put("recording", recording.encode()).put("origin", origin).put("format", format).toString())
+        }
         return request.id
     }
 

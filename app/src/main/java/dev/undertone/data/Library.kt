@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import androidx.core.net.toUri
 import dev.undertone.core.Recording
 import dev.undertone.network.ServiceError
 import java.io.File
@@ -98,7 +99,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
         writing.withLock {
             val existing = dao.byHash(hash) ?: recordingKey?.let { dao.byRecording(it) }
             if (existing != null) {
-                if (canOpen(Uri.parse(existing.uri))) return@withLock existing
+                if (canOpen(existing.uri.toUri())) return@withLock existing
                 dao.deleteTrack(existing.id)
             }
             val metadata = readTrack(id, Uri.fromFile(file), filename, hint, hash, file.length(), mime)
@@ -127,7 +128,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
                 withContext(NonCancellable) {
                     val stored = metadata.copy(uri = target.toString(), id = if (primary) target.toString() else id,
                         folder = if (primary) sharedFolder(metadata, folderStyle) else "")
-                    if (primary && Build.VERSION.SDK_INT >= 29) {
+                    if (primary) {
                         check(resolver.update(target, ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) }, null, null) == 1)
                     }
                     check(dao.insertTrack(stored) != -1L) { "Could not save the library entry." }

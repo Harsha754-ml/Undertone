@@ -2,6 +2,7 @@ package dev.undertone.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.core.content.edit
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -91,10 +92,13 @@ class PlaybackService : MediaSessionService() {
         if (restoring || player.currentMediaItem == null) return
         val items = JSONArray()
         repeat(player.mediaItemCount) { items.put(player.getMediaItemAt(it).mediaId) }
-        prefs.edit().putString("queue", items.toString())
-            .putString("current", player.currentMediaItem?.mediaId)
-            .putLong("position", player.currentPosition)
-            .putBoolean("shuffle", player.shuffleModeEnabled).putInt("repeat", player.repeatMode).apply()
+        prefs.edit {
+            putString("queue", items.toString())
+            putString("current", player.currentMediaItem?.mediaId)
+            putLong("position", player.currentPosition)
+            putBoolean("shuffle", player.shuffleModeEnabled)
+            putInt("repeat", player.repeatMode)
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession = session
