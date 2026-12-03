@@ -8,6 +8,8 @@ Newer Android library releases have different SDK and Gradle requirements. Evalu
 
 ## Recognition providers
 
+Recognition is paused in V2. This evaluation describes the V1 implementation and its options for future reactivation. V2 has no microphone permission or recognition configuration.
+
 | Provider | Integration and privacy | Catalog and cost |
 | --- | --- | --- |
 | AudD | HTTPS file recognition accepts a short sample. A personal API token can be kept in the Android Keystore-protected preferences. | Broad hosted catalog, eligibility-based trial, then metered plans. Regional accuracy and latency remain to be measured. |

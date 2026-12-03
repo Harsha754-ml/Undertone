@@ -14,73 +14,92 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.undertone.R
 import dev.undertone.data.Track
-import kotlinx.coroutines.delay
+import dev.undertone.navigation.AppShortcut
+import dev.undertone.transfer.TransferViewModel
 
-internal enum class Destination(val label: String, val icon: ImageVector) {
-    Home("Home", Icons.Default.Home),
-    Search("Search", Icons.Default.Search),
-    Recognize("Detect", Icons.Default.FavoriteBorder),
-    Library("Library", Icons.AutoMirrored.Filled.List),
-    Downloads("Downloads", Icons.Default.ArrowDropDown)
+internal enum class Destination(val label: String) {
+    Home("Home"), Library("Library"), Playlists("Playlists"), Search("Search"), Downloads("Downloads")
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
-@Composable fun MusicApp(model: MusicViewModel) {
+@Composable internal fun MusicApp(model: MusicViewModel, transfer: TransferViewModel) {
     val prefs by model.settings.collectAsStateWithLifecycle()
     val allTracks by model.tracks.collectAsStateWithLifecycle()
+    val tracks = remember(allTracks, prefs.hiddenFolders) { allTracks.filterNot { it.folder in prefs.hiddenFolders } }
     val playback by model.playback.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()
-    val importing by model.importing.collectAsStateWithLifecycle()
+    val shortcut by model.shortcut.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
-    var destination by rememberSaveable { mutableStateOf(Destination.Home) }
+    var destination by rememberSaveable { mutableStateOf(Destination.entries.firstOrNull { it.label == prefs.start } ?: Destination.Home) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var nowPlaying by rememberSaveable { mutableStateOf(false) }
+    var transferOpen by rememberSaveable { mutableStateOf(false) }
+    var openedPlaylist by rememberSaveable { mutableStateOf<Long?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var options by remember { mutableStateOf<Track?>(null) }
     val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments(), model::importFiles)
-    val mic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) model.recognize()
-        else model.notify("Microphone permission is needed to detect a song. You can enable it in Android Settings.")
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
+        if (files.isNotEmpty()) {
+            model.importFiles(files)
+            destination = Destination.Downloads
+        }
     }
     val media = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) model.scanDevice() else model.notify("Media access was denied. You can still import individual audio files.")
     }
     fun select(page: Destination) {
-        if (destination == Destination.Recognize && page != Destination.Recognize) model.stopListeningInBackground()
-        model.stopPreview()
+        if (destination != page) model.stopPreview()
         destination = page
         settings = false
+        transferOpen = false
+        if (page != Destination.Playlists) openedPlaylist = null
     }
     fun scan() {
         val permission = if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO else Manifest.permission.READ_EXTERNAL_STORAGE
         if (context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) model.scanDevice()
         else media.launch(permission)
     }
-    fun detect() {
-        if (prefs.audd.isBlank()) {
-            model.recognize()
-        } else if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-            model.recognize()
-        } else mic.launch(Manifest.permission.RECORD_AUDIO)
+    fun openTransfer() { transfer.reset(); transferOpen = true }
+    fun searchTitle(title: String) {
+        select(Destination.Search)
+        query = title
     }
-    BackHandler(settings || destination != Destination.Home) {
-        if (settings) settings = false else select(Destination.Home)
+    BackHandler(settings || transferOpen || openedPlaylist != null || destination != Destination.Home) {
+        when {
+            settings -> settings = false
+            transferOpen -> { transfer.reset(); transferOpen = false }
+            openedPlaylist != null -> openedPlaylist = null
+            else -> select(Destination.Home)
+        }
+    }
+    LaunchedEffect(shortcut) {
+        val action = shortcut ?: return@LaunchedEffect
+        when (action) {
+            AppShortcut.Shuffle -> { select(Destination.Home); model.shuffleAll() }
+            AppShortcut.Downloads -> select(Destination.Downloads)
+        }
+        model.consumeShortcut(action)
     }
     LaunchedEffect(notice) {
         notice?.let {
@@ -89,14 +108,14 @@ internal enum class Destination(val label: String, val icon: ImageVector) {
             model.clearNotice(it)
         }
     }
-    UndertoneTheme(prefs.appearance) {
+    UndertoneTheme(prefs) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val expanded = maxWidth >= 720.dp
             Row(Modifier.fillMaxSize()) {
                 if (expanded) NavigationRail {
                     Spacer(Modifier.height(14.dp))
                     Destination.entries.forEach { page ->
-                        NavigationRailItem(destination == page && !settings, { select(page) },
+                        NavigationRailItem(destination == page && !settings && !transferOpen, { select(page) },
                             icon = { DestinationIcon(page) }, label = { Text(page.label) })
                     }
                 }
@@ -106,28 +125,32 @@ internal enum class Destination(val label: String, val icon: ImageVector) {
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         TopAppBar(
-                            title = { Text(if (settings) "Settings" else if (destination == Destination.Home) stringResource(R.string.app_name)
-                                else if (destination == Destination.Recognize) "Detect a song" else destination.label,
-                                fontWeight = FontWeight.SemiBold) },
+                            title = { Text(when {
+                                settings -> "Settings"
+                                transferOpen -> "Transfer playlist"
+                                destination == Destination.Home -> stringResource(R.string.app_name)
+                                else -> destination.label
+                            }, fontWeight = FontWeight.SemiBold) },
                             navigationIcon = {
-                                if (settings) IconButton(onClick = { settings = false }) {
-                                    Icon(Icons.Default.Close, "Close settings")
-                                }
+                                if (settings || transferOpen) IconButton(onClick = {
+                                    if (settings) settings = false else { transfer.reset(); transferOpen = false }
+                                }) { Icon(Icons.Default.Close, if (settings) "Close settings" else "Close transfer") }
                             },
                             actions = {
-                                if (!settings) IconButton(onClick = { model.stopListeningInBackground(); settings = true }) {
+                                if (!settings && !transferOpen) IconButton(onClick = { model.stopPreview(); settings = true }) {
                                     Icon(Icons.Default.Settings, "Settings")
                                 }
                             }
                         )
                     },
                     bottomBar = {
-                        Column {
+                        val safeInsets = if (expanded || settings || transferOpen) Modifier.navigationBarsPadding() else Modifier
+                        Column(safeInsets) {
                             if (playback.trackId.isNotBlank()) {
-                                val track = allTracks.firstOrNull { it.id == playback.trackId }
+                                val track = remember(allTracks, playback.trackId) { allTracks.firstOrNull { it.id == playback.trackId } }
                                 MiniPlayer(playback, track, { nowPlaying = true }, model::toggle)
                             }
-                            if (!expanded && !settings) NavigationBar {
+                            if (!expanded && !settings && !transferOpen) NavigationBar(tonalElevation = 0.dp) {
                                 Destination.entries.forEach { page ->
                                     NavigationBarItem(destination == page, { select(page) },
                                         icon = { DestinationIcon(page) }, label = { Text(page.label, maxLines = 1) },
@@ -141,31 +164,30 @@ internal enum class Destination(val label: String, val icon: ImageVector) {
                         }
                     }
                 ) { insets ->
-                    val content = Modifier.fillMaxSize().padding(insets).widthIn(max = 960.dp)
-                    if (settings) SettingsScreen(prefs, model, content)
-                    else when (destination) {
-                        Destination.Home -> HomeScreen(allTracks, importing, { select(Destination.Recognize) },
-                            { picker.launch(arrayOf("audio/*")) }, { select(Destination.Library) }, model::play, { options = it }, content)
-                        Destination.Library -> LibraryScreen(allTracks, model, importing, { picker.launch(arrayOf("audio/*")) },
-                            ::scan, { options = it }, content)
-                        Destination.Recognize -> RecognitionScreen(model, ::detect, { settings = true }, { text ->
-                            query = text
-                            select(Destination.Search)
-                            if (text.isNotBlank()) model.search(text)
-                        }, content)
-                        Destination.Search -> SearchScreen(query, { query = it }, model, allTracks, { options = it }, content)
-                        Destination.Downloads -> DownloadsScreen(model, content)
+                    Box(Modifier.fillMaxSize().padding(insets), contentAlignment = Alignment.TopCenter) {
+                        val content = Modifier.widthIn(max = 920.dp).fillMaxSize()
+                        when {
+                            settings -> SettingsScreen(prefs, allTracks, model, content)
+                            transferOpen -> TransferScreen(transfer, { id ->
+                                select(Destination.Playlists)
+                                openedPlaylist = id
+                            }, content)
+                            else -> when (destination) {
+                                Destination.Home -> HomeScreen(tracks, playback, model::toggle, { nowPlaying = true },
+                                    model::shuffleAll, { picker.launch(arrayOf("audio/*")) }, ::openTransfer, model::play, { options = it }, content)
+                                Destination.Library -> LibraryScreen(tracks, prefs, model, { picker.launch(arrayOf("audio/*")) },
+                                    ::scan, { openedPlaylist = null; select(Destination.Playlists) }, { options = it }, content)
+                                Destination.Playlists -> PlaylistsScreen(allTracks, model, openedPlaylist, { openedPlaylist = it }, ::openTransfer,
+                                    ::searchTitle, { options = it }, content)
+                                Destination.Search -> SearchScreen(query, { query = it }, model, tracks, { options = it }, content)
+                                Destination.Downloads -> DownloadsScreen(model, { picker.launch(arrayOf("audio/*")) }, content)
+                            }
+                        }
                     }
                 }
             }
         }
         if (nowPlaying) {
-            LaunchedEffect(playback.playing, nowPlaying) {
-                while (playback.playing) {
-                    delay(500)
-                    model.refreshPlayback()
-                }
-            }
             ModalBottomSheet(onDismissRequest = { nowPlaying = false }, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
                 NowPlaying(playback, allTracks, model, onClose = { nowPlaying = false }, onOptions = { track ->
                     nowPlaying = false
@@ -178,77 +200,69 @@ internal enum class Destination(val label: String, val icon: ImageVector) {
 }
 
 @Composable private fun DestinationIcon(page: Destination) {
-    if (page == Destination.Downloads) {
-        val color = LocalContentColor.current
-        androidx.compose.foundation.Canvas(Modifier.size(24.dp)) {
-            val x = center.x
-            val y = center.y
-            val stroke = 2.dp.toPx()
-            fun line(x1: Float, y1: Float, x2: Float, y2: Float) = drawLine(color,
-                androidx.compose.ui.geometry.Offset(x * x1, y * y1),
-                androidx.compose.ui.geometry.Offset(x * x2, y * y2), stroke,
-                androidx.compose.ui.graphics.StrokeCap.Round)
-            line(1f, 0.25f, 1f, 1.30f)
-            line(0.66f, 0.96f, 1f, 1.30f)
-            line(1.34f, 0.96f, 1f, 1.30f)
-            line(0.35f, 1.66f, 1.65f, 1.66f)
-        }
-    } else if (page == Destination.Recognize) {
-        androidx.compose.foundation.Canvas(Modifier.size(24.dp)) {
-            repeat(5) { i ->
-                val height = size.height * (0.28f + (2 - kotlin.math.abs(i - 2)) * 0.19f)
-                val x = size.width * (0.18f + 0.16f * i)
-                drawLine(Color(0xFF607F45), androidx.compose.ui.geometry.Offset(x, center.y - height / 2),
-                    androidx.compose.ui.geometry.Offset(x, center.y + height / 2), strokeWidth = 2.dp.toPx(),
-                    cap = androidx.compose.ui.graphics.StrokeCap.Round)
-            }
-        }
-    } else Icon(page.icon, null)
+    when (page) {
+        Destination.Home -> Icon(Icons.Default.Home, null)
+        Destination.Search -> Icon(Icons.Default.Search, null)
+        Destination.Library -> PlayerGlyph(Glyph.Library)
+        Destination.Playlists -> Icon(Icons.AutoMirrored.Filled.List, null)
+        Destination.Downloads -> PlayerGlyph(Glyph.Download)
+    }
 }
 
 @Composable private fun HomeScreen(
-    tracks: List<Track>, importing: Boolean, detect: () -> Unit, import: () -> Unit, library: () -> Unit,
-    play: (Track, List<Track>) -> Unit, options: (Track) -> Unit, modifier: Modifier
+    tracks: List<Track>, playing: Playback, toggle: () -> Unit, openPlayer: () -> Unit, shuffle: () -> Unit,
+    import: () -> Unit, transfer: () -> Unit, play: (Track, List<Track>) -> Unit, options: (Track) -> Unit, modifier: Modifier
 ) {
-    val recent = remember(tracks) { tracks.filter { it.playedAt > 0 }.sortedByDescending { it.playedAt }.take(5) }
-    val favorites = remember(tracks) { tracks.filter(Track::favorite).take(5) }
-    LazyColumn(modifier, contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val recent = remember(tracks) { tracks.asSequence().filter { it.playedAt > 0 }.sortedByDescending { it.playedAt }.take(5).toList() }
+    val favorites = remember(tracks) { tracks.asSequence().filter(Track::favorite).take(5).toList() }
+    val current = remember(tracks, playing.trackId) { tracks.firstOrNull { it.id == playing.trackId } }
+    LazyColumn(modifier, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        item { Text("Your music", style = MaterialTheme.typography.displaySmall) }
         item {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text("Your music", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.SemiBold)
-                if (tracks.isNotEmpty()) TextButton(onClick = library) { Text("Library") }
-            }
-        }
-        item {
-            Surface(color = Color(0xFF222C24), contentColor = Color(0xFFF0F3EA), shape = RoundedCornerShape(24.dp)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 188.dp).clickable(onClick = detect)) {
-                    SignalOrb(false, false, 0f, Modifier.align(Alignment.CenterEnd).size(144.dp).offset(x = 12.dp))
-                    Column(Modifier.fillMaxWidth(0.65f).padding(start = 20.dp, top = 24.dp, bottom = 20.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("What’s that song?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold)
-                        Text("Identify music playing around you.", style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCDD8C9))
-                        Button(onClick = detect, colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF192708))) {
-                            Text("Detect song")
+            Surface(color = Ink, contentColor = Mist, shape = RoundedCornerShape(24.dp)) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 155.dp).padding(17.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                        Text(if (playing.trackId.isBlank()) "Start your library" else "Continue listening",
+                            style = MaterialTheme.typography.headlineMedium)
+                        Text(if (playing.trackId.isBlank()) "Add your audio and take it offline." else current?.title ?: playing.title,
+                            color = Color(0xFFC3D3C6), style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+                        Button(onClick = if (playing.trackId.isBlank()) import else toggle,
+                            colors = ButtonDefaults.buttonColors(containerColor = Mist, contentColor = Ink)) {
+                            if (playing.playing) PlayerGlyph(Glyph.Pause)
+                            else Icon(if (playing.trackId.isBlank()) Icons.Default.Add else Icons.Default.PlayArrow, null)
+                            Spacer(Modifier.width(7.dp))
+                            Text(if (playing.trackId.isBlank()) "Import audio" else if (playing.playing) "Pause" else "Resume")
                         }
                     }
+                    if (playing.trackId.isNotBlank()) Cover(current?.artwork.orEmpty(),
+                        Modifier.size(82.dp).clickable(onClickLabel = "Open now playing", onClick = openPlayer), 12)
+                    else Icon(painterResource(R.drawable.ic_undertone_mark), null, Modifier.size(84.dp), tint = Mist)
                 }
             }
         }
-        if (tracks.isEmpty()) {
-            item { SectionHeading("Start your library", "Import audio files from your phone and play them offline.") }
-            item { OutlinedButton(onClick = import, enabled = !importing) {
-                Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text(if (importing) "Importing…" else "Import audio")
-            } }
-        } else {
-            if (recent.isNotEmpty()) {
-                item { SectionHeading("Recently played") }
-                items(recent, key = { "recent:${it.id}" }) { TrackRow(it, { play(it, recent) }, { options(it) }) }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(9.dp), modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = shuffle, modifier = Modifier.weight(1f), enabled = tracks.isNotEmpty(),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
+                    PlayerGlyph(Glyph.Shuffle, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Shuffle all")
+                }
+                OutlinedButton(onClick = transfer, modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) { Text("Transfer playlist") }
             }
-            if (favorites.isNotEmpty()) {
-                item { SectionHeading("Favorites") }
-                items(favorites, key = { "favorite:${it.id}" }) { TrackRow(it, { play(it, favorites) }, { options(it) }) }
-            }
+        }
+        if (recent.isNotEmpty()) {
+            item { SectionHeading("Recently played") }
+            items(recent, key = { "recent:${it.id}" }) { TrackRow(it, { play(it, recent) }, { options(it) }) }
+        }
+        if (favorites.isNotEmpty()) {
+            item { SectionHeading("Favorites") }
+            items(favorites, key = { "favorite:${it.id}" }) { TrackRow(it, { play(it, favorites) }, { options(it) }) }
+        }
+        if (tracks.isNotEmpty()) {
             item { SectionHeading("Recently added") }
             items(tracks.take(8), key = { "added:${it.id}" }) { TrackRow(it, { play(it, tracks) }, { options(it) }) }
         }
@@ -258,9 +272,9 @@ internal enum class Destination(val label: String, val icon: ImageVector) {
 @Composable internal fun TrackRow(track: Track, play: () -> Unit, options: () -> Unit) {
     Column {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Row(Modifier.weight(1f).heightIn(min = 64.dp).clickable(onClick = play).padding(vertical = 6.dp),
+            Row(Modifier.weight(1f).heightIn(min = 62.dp).clickable(onClick = play).padding(vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Cover(track.artwork, Modifier.size(48.dp), 8)
+                Cover(track.artwork, Modifier.size(44.dp), 8)
                 TrackLabel(track.title, listOf(track.artist, track.album).filter(String::isNotBlank).joinToString(" · "), Modifier.weight(1f))
             }
             IconButton(onClick = options) { Icon(Icons.Default.MoreVert, "Options for ${track.title}") }

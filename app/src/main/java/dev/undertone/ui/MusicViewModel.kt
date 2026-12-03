@@ -2,8 +2,10 @@ package dev.undertone.ui
 
 import android.app.Application
 import android.content.ComponentName
+import android.content.Context
 import android.net.Uri
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
@@ -13,14 +15,16 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dev.undertone.UndertoneApplication
-import dev.undertone.core.Discovery
 import dev.undertone.core.Recording
 import dev.undertone.core.SourceResult
 import dev.undertone.data.Playlist
+import dev.undertone.data.ImportQueue
 import dev.undertone.data.PlaylistEntry
 import dev.undertone.data.Preferences
-import dev.undertone.data.RecognitionEntry
 import dev.undertone.data.Track
+import dev.undertone.data.UnresolvedSong
+import dev.undertone.transfer.PlaylistMatcher
+import dev.undertone.transfer.PlaylistSong
 import dev.undertone.network.*
 import dev.undertone.playback.PlaybackService
 import dev.undertone.playback.toMediaItem
@@ -32,24 +36,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-sealed interface Detection {
-    data object Ready : Detection
-    data object Listening : Detection
-    data object Processing : Detection
-    data class Found(val entry: Long, val song: Recording) : Detection
-    data class Choosing(val original: Recording, val versions: List<Recording>, val loading: Boolean = false, val message: String = "") : Detection
-    data object NoMatch : Detection
-    data class Error(val message: String) : Detection
-}
+import kotlinx.coroutines.withTimeoutOrNull
 
 data class OnlineSearch(
     val loading: Boolean = false, val items: List<SourceResult> = emptyList(), val info: String = "", val query: String = ""
 )
-data class VersionSources(val matches: Map<Recording, OnlineSearch> = emptyMap())
-
 data class Playback(
     val trackId: String = "",
     val title: String = "",
@@ -72,59 +67,60 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val tracks = dao.observeTracks().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val playlists = dao.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val playlistEntries = dao.playlistEntries().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    val history = dao.history().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val unresolved = dao.unresolvedSongs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    internal val imports = ImportQueue(app.contentResolver, app.library, viewModelScope)
     val settings = app.settings.state
     val recent = app.settings.searches
     val downloads = app.downloads.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    private val mutableDetection = MutableStateFlow<Detection>(Detection.Ready)
-    val detection = mutableDetection.asStateFlow()
-    private val mutableLevel = MutableStateFlow(0f)
-    val level = mutableLevel.asStateFlow()
     private val mutablePlayback = MutableStateFlow(Playback())
     val playback = mutablePlayback.asStateFlow()
     private val mutableSearch = MutableStateFlow(OnlineSearch())
     val search = mutableSearch.asStateFlow()
-    private val mutableSources = MutableStateFlow(VersionSources())
-    val sources = mutableSources.asStateFlow()
     private val mutableNotice = MutableStateFlow<String?>(null)
     val notice = mutableNotice.asStateFlow()
-    private val mutableImporting = MutableStateFlow(false)
-    val importing = mutableImporting.asStateFlow()
     private val mutablePreviewing = MutableStateFlow("")
     val previewing = mutablePreviewing.asStateFlow()
     private var previewPlayer: ExoPlayer? = null
-    private var recognitionJob: Job? = null
     private var searchJob: Job? = null
-    private var versionsJob: Job? = null
 
     private val future = MediaController.Builder(app, SessionToken(app, ComponentName(app, PlaybackService::class.java))).buildAsync()
     private var controller: MediaController? = null
+    private var queueSnapshot: List<String> = emptyList()
+    private val mutableShortcut = MutableStateFlow<dev.undertone.navigation.AppShortcut?>(null)
+    internal val shortcut = mutableShortcut.asStateFlow()
 
     init {
         future.addListener({
             runCatching { future.get() }.onSuccess { player ->
                 controller = player
                 player.addListener(object : Player.Listener {
-                    override fun onEvents(player: Player, events: Player.Events) = refreshPlayback()
+                    override fun onEvents(player: Player, events: Player.Events) {
+                        if (events.contains(Player.EVENT_TIMELINE_CHANGED)) refreshQueue(player)
+                        refreshPlayback()
+                    }
                     override fun onPlayerError(error: PlaybackException) {
                         notify("This track could not play. Check that its audio file is still on the device.")
                     }
                 })
+                refreshQueue(player)
                 refreshPlayback()
             }.onFailure { notify("Could not connect to the audio player.") }
         }, ContextCompat.getMainExecutor(app))
     }
 
+    private fun refreshQueue(player: Player) {
+        queueSnapshot = List(player.mediaItemCount) { player.getMediaItemAt(it).mediaId }
+    }
+
     fun refreshPlayback() {
         val p = controller ?: return
         val item = p.currentMediaItem
-        val items = (0 until p.mediaItemCount).map { p.getMediaItemAt(it).mediaId }
         mutablePlayback.value = Playback(
             trackId = item?.mediaId.orEmpty(), title = p.mediaMetadata.title?.toString().orEmpty(),
             artist = p.mediaMetadata.artist?.toString().orEmpty(), playing = p.isPlaying,
             available = true, previous = p.hasPreviousMediaItem(), next = p.hasNextMediaItem(),
             shuffle = p.shuffleModeEnabled, repeat = p.repeatMode, position = p.currentPosition.coerceAtLeast(0),
-            duration = p.duration.coerceAtLeast(0), queue = items, queueIndex = p.currentMediaItemIndex.coerceAtLeast(0)
+            duration = p.duration.coerceAtLeast(0), queue = queueSnapshot, queueIndex = p.currentMediaItemIndex.coerceAtLeast(0)
         )
     }
 
@@ -140,6 +136,29 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         val track = dao.track(id) ?: throw ServiceError("This track is no longer in your library.")
         play(track)
     }
+
+    internal fun requestShortcut(action: dev.undertone.navigation.AppShortcut) { mutableShortcut.value = action }
+    internal fun consumeShortcut(action: dev.undertone.navigation.AppShortcut) {
+        if (mutableShortcut.value == action) mutableShortcut.value = null
+    }
+
+    fun shuffleAll() = launchAction {
+        val local = dao.allTracks().filterNot { it.folder in settings.value.hiddenFolders }
+        if (local.isEmpty()) throw ServiceError("Add audio to your library before shuffling.")
+        if (!playback.value.available && withTimeoutOrNull(5_000) { playback.filter { it.available }.first() } == null) {
+            throw ServiceError("The audio player is still starting. Try again.")
+        }
+        val shuffled = local.shuffled()
+        controller?.shuffleModeEnabled = false
+        play(shuffled.first(), shuffled)
+    }
+
+    fun importFiles(files: List<Uri>) {
+        if (files.isEmpty()) return
+        imports.enqueue(files)
+    }
+
+    fun position(): Long = controller?.currentPosition?.coerceAtLeast(0) ?: 0L
 
     fun toggle() {
         val p = controller ?: return
@@ -201,31 +220,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         mutablePreviewing.value = ""
     }
 
-    fun importFiles(files: List<Uri>) {
-        if (files.isEmpty() || mutableImporting.value) return
-        mutableImporting.value = true
-        viewModelScope.launch {
-            var count = 0
-            var firstError = ""
-            try {
-                for (uri in files) {
-                    try {
-                        app.library.import(uri)
-                        count++
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: Exception) {
-                        if (firstError.isBlank()) firstError = userMessage(e, "This audio file could not be imported.")
-                    }
-                }
-                notify(if (firstError.isBlank()) "$count audio ${if (count == 1) "file" else "files"} ready in your library."
-                    else "$count of ${files.size} files ready. $firstError")
-            } finally {
-                mutableImporting.value = false
-            }
-        }
-    }
-
     fun scanDevice() = launchAction { notify("Found ${app.library.scanDevice()} new library tracks.") }
     fun favorite(id: String) = launchAction { dao.favorite(id) }
     fun edit(track: Track) = launchAction {
@@ -240,86 +234,35 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         notify("Playlist updated")
     }
     fun removeFromPlaylist(playlist: Long, track: String) = launchAction { dao.removeFromPlaylist(playlist, track) }
-
-    fun recognize() {
-        if (recognitionJob?.isActive == true) return
-        val token = settings.value.audd
-        if (token.isBlank()) {
-            mutableDetection.value = Detection.Error("Add an AudD token in Settings to identify songs.")
-            return
-        }
-        stopPreview()
-        controller?.pause()
-        mutableSources.value = VersionSources()
-        mutableDetection.value = Detection.Listening
-        recognitionJob = viewModelScope.launch {
-            try {
-                val audio = Microphone().sample { mutableLevel.value = it }
-                mutableLevel.value = 0f
-                mutableDetection.value = Detection.Processing
-                val song = AudD(app.http, token).recognize(audio)
-                if (song == null || song.title.isBlank()) {
-                    mutableDetection.value = Detection.NoMatch
-                } else {
-                    val id = dao.saveRecognition(RecognitionEntry(resultJson = song.encode()))
-                    mutableDetection.value = Detection.Found(id, song)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                mutableDetection.value = Detection.Error(userMessage(e, "Could not identify the song. Check your internet connection and try again."))
-            } finally {
-                mutableLevel.value = 0f
+    fun retryPlaylistMatches(id: Long) = launchAction {
+        val songs = unresolved.value.filter { it.playlistId == id }
+        val local = dao.allTracks()
+        val matches = withContext(Dispatchers.Default) {
+            val matcher = PlaylistMatcher(local)
+            songs.mapNotNull { song ->
+                matcher.match(PlaylistSong(song.title, song.artist, song.album, song.isrc, song.durationMs))
+                    .track?.id?.let { song to it }
             }
         }
+        matches.forEach { (song, track) -> dao.resolvePlaylistSong(song, track) }
+        notify(if (matches.isEmpty()) "No new exact matches in your library." else "Matched ${matches.size} playlist tracks.")
     }
 
-    fun resetDetection() {
-        recognitionJob?.cancel()
-        versionsJob?.cancel()
-        stopPreview()
-        mutableSources.value = VersionSources()
-        mutableDetection.value = Detection.Ready
+    fun resolvePlaylistSong(song: UnresolvedSong, track: Track) = launchAction {
+        dao.resolvePlaylistSong(song, track.id)
+        notify("Playlist track linked")
     }
 
-    fun stopListeningInBackground() {
-        if (mutableDetection.value == Detection.Listening) resetDetection()
-        stopPreview()
+    fun favoriteTracks(ids: Set<String>) = launchAction {
+        dao.favoriteTracks(ids.toList())
+        notify("Favorites updated")
     }
 
-    fun history(entry: RecognitionEntry) {
-        resetDetection()
-        val song = decodeRecording(entry.resultJson)
-        if (entry.accepted == true) confirm(entry.id, song) else mutableDetection.value = Detection.Found(entry.id, song)
+    fun addTracksToPlaylist(id: Long, tracks: List<Track>) = launchAction {
+        val start = System.currentTimeMillis()
+        dao.addPlaylistEntries(tracks.mapIndexed { index, track -> PlaylistEntry(id, track.id, start + index) })
+        notify("Playlist updated")
     }
-
-    fun confirm(id: Long, song: Recording) {
-        recognitionJob?.cancel()
-        versionsJob?.cancel()
-        stopPreview()
-        mutableSources.value = VersionSources()
-        mutableDetection.value = Detection.Choosing(song, emptyList(), loading = true)
-        recognitionJob = viewModelScope.launch {
-            dao.confirm(id, true)
-            var message = ""
-            val result = try {
-                app.musicBrainz.discover(song)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                message = "Could not check language versions. You can search for the original or search manually."
-                Discovery(song, emptyList())
-            }
-            mutableDetection.value = Detection.Choosing(result.original, result.alternatives, message = message)
-        }
-    }
-
-    fun reject(id: Long) {
-        launchAction { dao.confirm(id, false) }
-        resetDetection()
-    }
-
-    fun clearHistory() = launchAction { dao.clearHistory() }
 
     fun search(query: String) {
         searchJob?.cancel()
@@ -335,23 +278,6 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
             mutableSearch.value = OnlineSearch(items = results.items, query = value, info = results.errors.joinToString("\n").ifBlank {
                 if (results.items.isEmpty()) "No online results." else ""
             })
-        }
-    }
-
-    fun findSources(songs: List<Recording>) {
-        versionsJob?.cancel()
-        mutableSources.value = VersionSources(songs.associateWith { OnlineSearch(loading = true) })
-        versionsJob = viewModelScope.launch {
-            val prefs = settings.value
-            for (song in songs) {
-                val results = app.search.search(song.title, prefs, song)
-                val info = results.errors.joinToString("\n").ifBlank {
-                    if (results.items.isNotEmpty()) ""
-                    else if (prefs.server.isBlank() && prefs.jamendo.isBlank()) "Configure Jamendo or a personal server in Settings."
-                    else "No authorized downloadable recording matched this version."
-                }
-                mutableSources.value = VersionSources(mutableSources.value.matches + (song to OnlineSearch(items = results.items, info = info)))
-            }
         }
     }
 
@@ -374,7 +300,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (value.server.isNotBlank() && httpsUrl(value.server)?.let { it.query == null && it.fragment == null } != true) {
             throw ServiceError("Enter a valid HTTPS server base URL.")
         }
-        withContext(Dispatchers.IO) { app.settings.save(value) }
+        withContext(Dispatchers.IO) {
+            app.settings.save(value)
+            if (!value.resume) app.getSharedPreferences("playback", Context.MODE_PRIVATE).edit { clear() }
+        }
         notify("Settings saved")
     }
 

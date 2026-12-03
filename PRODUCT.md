@@ -6,17 +6,13 @@ android
 
 ## Users
 
-A personal Android music listener who wants to identify songs, find language versions of Indian film music and build an offline collection.
-
-## Product purpose
-
-Recognize a song, ask the listener to confirm it, surface evidence-backed language versions and show which sources permit offline acquisition. Existing audio remains usable without any online account.
+Personal Android music listeners who want an offline library, flexible organization and a way to bring playlists over from another app.
 
 ## Product principles
 
-- Keep the library and playback on the device.
-- Send a brief microphone sample only when recognition is explicitly initiated.
-- Make recording identity and download availability visible before saving.
-- Use native controls, readable contrast and reduced-motion behavior.
+- Keep listening, local audio imports and playlist transfer available without a subscription.
+- Distinguish playlist metadata from playable audio and preserve unresolved entries.
+- Keep required permissions minimal, and run online provider requests only after a user action.
+- Make startup, scrolling, and playback responsive on modest devices.
 
-The working name Undertone is provisional.
+The recognition workflow is paused in V2.

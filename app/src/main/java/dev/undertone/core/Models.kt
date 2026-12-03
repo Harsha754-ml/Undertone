@@ -30,11 +30,14 @@ data class SourceResult(
 
 data class Discovery(val original: Recording, val alternatives: List<Recording>)
 
+private val latinMarks = Regex("(\\p{IsLatin})\\p{M}+")
+private val separators = Regex("[^\\p{L}\\p{N}\\p{M}]+")
+
 internal fun normalized(value: String): String =
     Normalizer.normalize(value, Normalizer.Form.NFKD)
-        .replace(Regex("(\\p{IsLatin})\\p{M}+"), "$1")
+        .replace(latinMarks, "$1")
         .lowercase(Locale.ROOT)
-        .replace(Regex("[^\\p{L}\\p{N}\\p{M}]+"), " ")
+        .replace(separators, " ")
         .trim()
 
 internal fun sameRecording(original: Recording, candidate: Recording): Boolean {

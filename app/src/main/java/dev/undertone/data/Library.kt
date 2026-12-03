@@ -30,13 +30,25 @@ class Library(private val context: Context, val dao: LibraryDao) {
     private val resolver = context.contentResolver
     private val writing = Mutex()
 
-    suspend fun import(uri: Uri): Track = withContext(Dispatchers.IO) {
-        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
-            if (it.moveToFirst()) it.getString(0) else null
-        }.orEmpty()
+    suspend fun import(uri: Uri, progress: suspend (Int) -> Unit = {}): Track = withContext(Dispatchers.IO) {
+        val (name, size) = runCatching {
+            resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use {
+                if (!it.moveToFirst()) null else {
+                    val nameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    val sizeIndex = it.getColumnIndex(OpenableColumns.SIZE)
+                    val name = if (nameIndex >= 0) it.getString(nameIndex).orEmpty() else ""
+                    val size = if (sizeIndex >= 0 && !it.isNull(sizeIndex)) it.getLong(sizeIndex) else -1L
+                    name to size
+                }
+            }
+        }.getOrNull() ?: ("" to -1L)
         val temporary = temporaryAudio()
         try {
-            resolver.openInputStream(uri)?.use { copyAudio(it, temporary) } ?: throw ServiceError("Could not open this audio file.")
+            resolver.openInputStream(uri)?.use { input ->
+                copyAudio(input, temporary) { bytes ->
+                    if (size > 0) progress((bytes * 100 / size).toInt().coerceIn(0, 99))
+                }
+            } ?: throw ServiceError("Could not open this audio file.")
             save(temporary, Recording(""), name, shared = false, folderStyle = "")
         } finally {
             temporary.delete()

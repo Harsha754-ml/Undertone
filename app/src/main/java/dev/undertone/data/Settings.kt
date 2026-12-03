@@ -17,9 +17,16 @@ import org.json.JSONArray
 
 data class Preferences(
     val appearance: String = "System",
+    val accent: String = "Stone",
+    val albumLayout: String = "Grid",
+    val artwork: Boolean = true,
+    val start: String = "Home",
+    val sort: String = "Recently added",
+    val resume: Boolean = true,
+    val motion: Boolean = true,
+    val hiddenFolders: Set<String> = emptySet(),
     val wifiOnly: Boolean = true,
     val folderStyle: String = "Language / Album",
-    val audd: String = "",
     val jamendo: String = "",
     val server: String = "",
     val serverUser: String = "",
@@ -39,12 +46,19 @@ class Settings(context: Context) {
     @Synchronized fun save(value: Preferences) {
         val edit = prefs.edit()
         edit.putString("appearance", value.appearance)
+        edit.putString("accent", value.accent)
+        edit.putString("albumLayout", value.albumLayout)
+        edit.putBoolean("artwork", value.artwork)
+        edit.putString("start", value.start)
+        edit.putString("sort", value.sort)
+        edit.putBoolean("resume", value.resume)
+        edit.putBoolean("motion", value.motion)
+        edit.putStringSet("hiddenFolders", value.hiddenFolders)
         edit.putBoolean("wifi", value.wifiOnly)
         edit.putString("folders", value.folderStyle)
         edit.putString("jamendo", value.jamendo)
         edit.putString("server", value.server)
         edit.putString("user", value.serverUser)
-        edit.putString("audd", if (value.audd.isBlank()) "" else secrets.encrypt(value.audd))
         edit.putString("password", if (value.serverPassword.isBlank()) "" else secrets.encrypt(value.serverPassword))
         check(edit.commit()) { "Could not save settings." }
         mutable.value = value
@@ -62,9 +76,16 @@ class Settings(context: Context) {
 
     private fun load() = Preferences(
         appearance = prefs.getString("appearance", "System").orEmpty(),
+        accent = prefs.getString("accent", "Stone").orEmpty(),
+        albumLayout = prefs.getString("albumLayout", "Grid").orEmpty(),
+        artwork = prefs.getBoolean("artwork", true),
+        start = prefs.getString("start", "Home").orEmpty(),
+        sort = prefs.getString("sort", "Recently added").orEmpty(),
+        resume = prefs.getBoolean("resume", true),
+        motion = prefs.getBoolean("motion", true),
+        hiddenFolders = prefs.getStringSet("hiddenFolders", emptySet()).orEmpty().toSet(),
         wifiOnly = prefs.getBoolean("wifi", true),
         folderStyle = prefs.getString("folders", "Language / Album").orEmpty(),
-        audd = secret("audd"),
         jamendo = prefs.getString("jamendo", "").orEmpty(),
         server = prefs.getString("server", "").orEmpty(),
         serverUser = prefs.getString("user", "").orEmpty(),

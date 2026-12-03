@@ -1,28 +1,29 @@
 # Architecture
 
-Undertone is one native Android application module. The packages separate responsibilities and the application container owns shared dependencies. The lightweight container keeps the provider implementations replaceable without adding a dependency injection framework.
+Undertone uses a single native Android application module. The application container lazily creates the shared dependencies. Compose, Media3, Room and WorkManager own UI, playback, database and durable download work respectively.
 
 | Package | Responsibility |
 | --- | --- |
-| `ui` | Compose Material 3 screens, permission and picker flows, navigation, view model and playback controller |
-| `core` | Recording and source models, identity checks and search scoring |
-| `network` | AudD recognition, microphone capture, MusicBrainz, Jamendo, OpenSubsonic and HTTP |
-| `download` | WorkManager scheduling, download constraints, progress, retry and file handoff |
-| `data` | Room tables and DAO, storage, metadata extraction and encrypted local settings |
-| `playback` | Media3 session and ExoPlayer, playback queue and position persistence |
+| `ui` | Material 3 screens, local library filters and group layouts, Settings, player controller |
+| `playback` | MediaSessionService, ExoPlayer, system controls, queue and position restoration |
+| `data` | Room, MediaStore, file validation, hash deduplication, import queue and preferences |
+| `transfer` | Export parsing, Spotify decoder, matching, transfer review and confirmation |
+| `download` | Durable WorkManager downloads, network constraints, progress, retry and storage handoff |
+| `network` | Public metadata search, optional source adapters and paused recognition code |
+| `navigation` | Typed launcher shortcut actions |
 
-## Recognition and version discovery
+## Upgrading an existing library
 
-Microphone capture runs only on user request. It reads 8 seconds of mono PCM into memory, updates an amplitude signal and releases the microphone before AudD is contacted. A cancelled capture discards the sample, and cancellation propagates to an in-flight HTTP request. History stores recording metadata in Room.
+Room schema 2 adds a table for unresolved playlist tracks with a version 1 to 2 migration. Existing tracks, favorites, playlists and recognition history keep their existing storage. Import confirmation inserts playlist metadata and the available and unresolved entries in one transaction. Playback keeps the matching entries in source order and deduplicates repeated references to the same local file.
 
-Confirmation starts MusicBrainz discovery. Recording identity uses a shared MBID, exact ISRC, or corroborating title, artist, album and duration. A translated work requires a MusicBrainz other-version relationship with the translated attribute and a supported language tag from the related work. A separately linked recording becomes a selectable version.
+## Import and playback
 
-## Downloads and library storage
+Android document access and audio sharing feed the file import queue. Its coroutine copies and validates files sequentially. Application-scoped WorkManager handles downloads and stores their status across process restarts. Imports finish in private storage, and supported Android versions publish downloads through MediaStore. Hash comparison prevents repeated copies of byte-identical imported or downloaded audio.
 
-WorkManager owns durable job state. Unique work prevents two active downloads of the same source resource. New jobs can require an unmetered network and sufficient storage. Jamendo permission is checked at download time. Server credentials are applied at execution time, and account and origin changes invalidate unused work. Android Keystore encrypts AudD and server secrets. Cleartext networking is disabled.
+Queue restoration fetches tracks in batches. The service serializes the queue when its timeline changes and samples position only during playback. Visible artwork uses Coil’s size-aware image loading. The player’s queue uses lazy rows, and scrubber updates stay inside the position component. Library filtering and grouping run off the main thread. Native splash behavior needs no fixed launch delay.
 
-Downloads are staged, size-limited, hashed and validated as audio. Android 10 and newer use MediaStore pending publication. Older Android releases and imports use private app files. Embedded metadata and album artwork are extracted locally. Room observes changes and refreshes the library. App-only metadata edits preserve the original audio.
+## Discovery and privacy
 
-## Playback
+Transfer stays on-device. A file describes tracks and never starts a download. You can search configured sources explicitly from unresolved entries. Jamendo permission is checked before downloads. OpenSubsonic requests use the configured HTTPS account, and server secrets are encrypted locally.
 
-A MediaSessionService owns the ExoPlayer instance and supports notification and system media controls. It manages focus and headphone disconnect handling through Media3. The app’s controller connects over a media session, and local queue, repeat, shuffle and position are persisted. Preview playback is separate and stops when the app goes to the background.
+Recognition provider and microphone capture code remain in the project. V2 exposes neither a microphone permission nor a recognition entry point.

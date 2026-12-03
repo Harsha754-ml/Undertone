@@ -13,7 +13,8 @@ import dev.undertone.network.MusicBrainz
 class UndertoneApplication : Application() {
     val settings by lazy { Settings(this) }
     val library by lazy {
-        Library(this, Room.databaseBuilder(this, LibraryDatabase::class.java, "undertone.db").build().library())
+        Library(this, Room.databaseBuilder(this, LibraryDatabase::class.java, "undertone.db")
+            .addMigrations(LibraryDatabase.migration1To2).build().library())
     }
     val http by lazy { Http() }
     val musicBrainz by lazy { MusicBrainz(http) }

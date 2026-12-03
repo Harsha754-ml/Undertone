@@ -1,5 +1,5 @@
 # Undertone interface
 
-The visual direction borrows from the soft black, paper labels and fine concentric marks of record sleeves. Dark evergreen is the default in dark system mode, with a paper-toned light palette and a pure-black option. A yellow-green signal color marks detection and active controls. Album art supplies the image when it exists.
+V2 uses an ink-and-paper palette with a restrained spruce accent. The central mark uses three rounded nested strokes. It appears in the adaptive launcher icon, themed monochrome icon and Android splash screen. Playback leads Home. Record artwork and a warm serif display face give important headings their own weight.
 
-Use Material 3 type roles. Keep screen titles distinct, artwork square, and lists divided by quiet rules. Draw the recognition waveform from microphone input during capture. Use separate explanatory text for each recognition state. The artwork and sound controls remain stable as playback progresses.
+Material 3 defines controls, theme roles and touch targets. Compact screens use a bottom bar and wide screens use a navigation rail. The player keeps queue details behind a clear control and avoids loading artwork for offscreen rows. Changes to playback use short icon transitions. Android reduced-motion settings and Undertone’s control-motion preference guide the animation.

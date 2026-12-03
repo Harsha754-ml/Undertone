@@ -16,6 +16,7 @@ import dev.undertone.UndertoneApplication
 import dev.undertone.data.Track
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -30,6 +31,8 @@ class PlaybackService : MediaSessionService() {
     private val prefs by lazy { getSharedPreferences("playback", MODE_PRIVATE) }
     private val library get() = (application as UndertoneApplication).library.dao
     private var restoring = false
+    private var positionSampler: Job? = null
+    private var serializedQueue = "[]"
 
     override fun onCreate() {
         super.onCreate()
@@ -44,7 +47,21 @@ class PlaybackService : MediaSessionService() {
         session = MediaSession.Builder(this, player).setSessionActivity(intent).build()
         player.addListener(object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                positionSampler?.cancel()
                 if (isPlaying) logCurrent()
+                persist()
+                if (isPlaying) positionSampler = scope.launch {
+                    while (isActive) {
+                        delay(4_000)
+                        persist()
+                    }
+                }
+            }
+
+            override fun onTimelineChanged(timeline: androidx.media3.common.Timeline, reason: Int) {
+                val items = JSONArray()
+                repeat(player.mediaItemCount) { items.put(player.getMediaItemAt(it).mediaId) }
+                serializedQueue = items.toString()
                 persist()
             }
 
@@ -61,8 +78,11 @@ class PlaybackService : MediaSessionService() {
             override fun onRepeatModeChanged(repeatMode: Int) = persist()
         })
         scope.launch {
+            if (!(application as UndertoneApplication).settings.state.value.resume) return@launch
             val queue = runCatching { JSONArray(prefs.getString("queue", "[]")) }.getOrElse { JSONArray() }
-            val items = (0 until queue.length()).mapNotNull { library.track(queue.optString(it))?.toMediaItem() }
+            val ids = List(queue.length(), queue::optString)
+            val byId = ids.distinct().chunked(400).flatMap { library.tracksById(it) }.associateBy(Track::id)
+            val items = ids.mapNotNull { byId[it]?.toMediaItem() }
             if (items.isNotEmpty() && player.mediaItemCount == 0) {
                 restoring = true
                 try {
@@ -76,10 +96,6 @@ class PlaybackService : MediaSessionService() {
                     restoring = false
                 }
             }
-            while (isActive) {
-                delay(if (player.isPlaying) 4_000 else 15_000)
-                if (player.isPlaying) persist()
-            }
         }
     }
 
@@ -89,11 +105,10 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun persist() {
-        if (restoring || player.currentMediaItem == null) return
-        val items = JSONArray()
-        repeat(player.mediaItemCount) { items.put(player.getMediaItemAt(it).mediaId) }
+        if (restoring || player.currentMediaItem == null ||
+            !(application as UndertoneApplication).settings.state.value.resume) return
         prefs.edit {
-            putString("queue", items.toString())
+            putString("queue", serializedQueue)
             putString("current", player.currentMediaItem?.mediaId)
             putLong("position", player.currentPosition)
             putBoolean("shuffle", player.shuffleModeEnabled)
