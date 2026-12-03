@@ -24,6 +24,8 @@ Downloads on Android 10 and later are published under Music/Undertone. Older dev
 
 Long-press Undertone’s launcher icon for **Shuffle all** and **Open downloads**. Settings cover appearance, wallpaper or fixed accents, artwork, grouped grid or list view, start screen, sorting, folder visibility, queue restoration and control motion.
 
+**Stop playback when app is closed** defaults to on in Settings → Playback. Swiping Undertone away from Recent Apps stops the player. Home, switching apps and locking the phone keep playback active. [Playback lifecycle](PLAYBACK_LIFECYCLE.md)
+
 Song recognition remains paused. V3 keeps the recognition code and existing history for future use and omits the microphone permission.
 
 ## Project links
@@ -34,6 +36,7 @@ Song recognition remains paused. V3 keeps the recognition code and existing hist
 - [Build and device checks](TESTING.md)
 - [Contributing](CONTRIBUTING.md)
 - [Download engine](DOWNLOAD_ENGINE.md)
+- [Link review and supported downloads](DOWNLOAD_LINK_FIX.md)
 - [Provider integrations](PROVIDER_INTEGRATIONS.md)
 - [V3 verification report](TEST_REPORT.md)
 - [Known limitations](KNOWN_LIMITATIONS.md)

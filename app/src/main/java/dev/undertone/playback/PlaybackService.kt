@@ -2,12 +2,14 @@ package dev.undertone.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -30,9 +32,12 @@ class PlaybackService : MediaSessionService() {
     private lateinit var session: MediaSession
     private val prefs by lazy { getSharedPreferences("playback", MODE_PRIVATE) }
     private val library get() = (application as UndertoneApplication).library.dao
+    private val settings get() = (application as UndertoneApplication).settings.state.value
     private var restoring = false
     private var positionSampler: Job? = null
     private var serializedQueue = "[]"
+    private var stoppingForTaskRemoval = false
+    private var released = false
 
     override fun onCreate() {
         super.onCreate()
@@ -78,12 +83,12 @@ class PlaybackService : MediaSessionService() {
             override fun onRepeatModeChanged(repeatMode: Int) = persist()
         })
         scope.launch {
-            if (!(application as UndertoneApplication).settings.state.value.resume) return@launch
+            if (!settings.resume) return@launch
             val queue = runCatching { JSONArray(prefs.getString("queue", "[]")) }.getOrElse { JSONArray() }
             val ids = List(queue.length(), queue::optString)
             val byId = ids.distinct().chunked(400).flatMap { library.tracksById(it) }.associateBy(Track::id)
             val items = ids.mapNotNull { byId[it]?.toMediaItem() }
-            if (items.isNotEmpty() && player.mediaItemCount == 0) {
+            if (items.isNotEmpty() && player.mediaItemCount == 0 && !stoppingForTaskRemoval) {
                 restoring = true
                 try {
                     val current = prefs.getString("current", "")
@@ -104,10 +109,9 @@ class PlaybackService : MediaSessionService() {
         scope.launch { library.markPlayed(id, System.currentTimeMillis()) }
     }
 
-    private fun persist() {
-        if (restoring || player.currentMediaItem == null ||
-            !(application as UndertoneApplication).settings.state.value.resume) return
-        prefs.edit {
+    private fun persist(flush: Boolean = false) {
+        if (restoring || stoppingForTaskRemoval || player.currentMediaItem == null || !settings.resume) return
+        prefs.edit(commit = flush) {
             putString("queue", serializedQueue)
             putString("current", player.currentMediaItem?.mediaId)
             putLong("position", player.currentPosition)
@@ -116,14 +120,43 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
-    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession = session
+    override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? =
+        session.takeUnless { stoppingForTaskRemoval }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        super.onStartCommand(intent, flags, startId)
+        return START_NOT_STICKY
+    }
+
+    @OptIn(UnstableApi::class)
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        if (!settings.stopPlaybackOnTaskRemoval) {
+            super.onTaskRemoved(rootIntent)
+            return
+        }
+        if (stoppingForTaskRemoval) return
+        persist(flush = true)
+        stoppingForTaskRemoval = true
+        scope.cancel()
+        player.pause()
+        player.stop()
+        pauseAllPlayersAndStopSelf()
+        releasePlayback()
+        stopForeground(STOP_FOREGROUND_REMOVE)
+    }
 
     override fun onDestroy() {
         persist()
-        session.release()
-        player.release()
+        releasePlayback()
         scope.cancel()
         super.onDestroy()
+    }
+
+    private fun releasePlayback() {
+        if (released) return
+        released = true
+        session.release()
+        player.release()
     }
 }
 

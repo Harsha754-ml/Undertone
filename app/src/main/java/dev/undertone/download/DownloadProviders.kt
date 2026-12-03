@@ -21,8 +21,11 @@ internal class DownloadProviders(http: Http) {
     private object DirectProvider : DownloadProvider {
         override val name = DIRECT
 
-        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request =
-            Request.Builder().url(httpsUrl(selection.resource) ?: throw ServiceError("Use a valid HTTPS audio link.")).build()
+        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request {
+            val link = parseDownloadLink(selection.resource) as? DownloadLink.Direct
+                ?: throw ServiceError("This source does not provide a direct HTTPS audio file.")
+            return Request.Builder().url(link.url).build()
+        }
     }
 
     private class JamendoProvider(private val http: Http) : DownloadProvider {

@@ -1,6 +1,7 @@
 package dev.undertone.download
 
 import android.content.Context
+import android.util.Log
 import androidx.core.content.edit
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -46,7 +47,11 @@ data class DownloadRow(
 class Downloads(private val app: UndertoneApplication) {
     private val manager by lazy { WorkManager.getInstance(app) }
     internal val providers by lazy { DownloadProviders(app.http) }
-    internal val transfer by lazy { TransferCoordinator(OkHttpTransfer(app.http.client), PlatformHttpsTransfer()) }
+    internal val transfer by lazy {
+        TransferCoordinator(OkHttpTransfer(app.http.client), PlatformHttpsTransfer(), onFallback = { engine, reason ->
+            Log.d("UndertoneDownload", "fallback=$engine category=$reason")
+        })
+    }
     private val slots = Semaphore(2)
     internal suspend fun <T> runSlot(block: suspend () -> T): T = slots.withPermit { block() }
 
@@ -148,6 +153,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 )
                 val recording = inputData.getString("recording")?.let(::decodeRecording) ?: Recording("")
                 val provider = app.downloads.providers.resolve(selection.source)
+                Log.d("UndertoneDownload", "provider=${provider.name} attempt=${runAttemptCount + 1} transport=OkHttp")
                 val request = provider.request(selection, prefs)
                 try {
                     app.downloads.transfer.download(request, provider.authenticated, stage, ::report)
@@ -166,6 +172,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 }
                 val saved = app.library.save(stage.file, recording, recording.title, shared = true,
                     folderStyle = prefs.folderStyle, expectedFormat = expected)
+                Log.d("UndertoneDownload", "result=verified reused=${saved.reused}")
                 Result.success(workDataOf("trackId" to saved.track.id, "message" to
                     if (saved.reused) "Identical audio is already in your library" else "Saved to your library"))
             } catch (e: CancellationException) {
@@ -186,6 +193,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     is IOException -> e.isTransientTransport()
                     else -> false
                 }
+                Log.d("UndertoneDownload", "result=failed category=${e.javaClass.simpleName} retry=$retry storageLow=$lowStorage")
                 if (retry && runAttemptCount < 3 && !cancelled.exists()) {
                     retainPartial = true
                     Result.retry()

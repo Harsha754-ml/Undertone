@@ -180,7 +180,10 @@ internal enum class Destination(val label: String) {
                                 Destination.Playlists -> PlaylistsScreen(allTracks, model, openedPlaylist, { openedPlaylist = it }, ::openTransfer,
                                     ::searchTitle, { options = it }, content)
                                 Destination.Search -> SearchScreen(query, { query = it }, model, tracks, { options = it }, content)
-                                Destination.Downloads -> DownloadsScreen(model, { picker.launch(arrayOf("audio/*")) }, content)
+                                Destination.Downloads -> DownloadsScreen(model, { picker.launch(arrayOf("audio/*")) }, { title ->
+                                    searchTitle(title)
+                                    model.search(title)
+                                }, ::openTransfer, content)
                             }
                         }
                     }

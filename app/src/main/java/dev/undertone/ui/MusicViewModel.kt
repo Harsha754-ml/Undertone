@@ -15,10 +15,11 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import dev.undertone.UndertoneApplication
+import dev.undertone.download.DownloadLink
+import dev.undertone.download.LinkInspector
 import dev.undertone.core.Recording
 import dev.undertone.core.SourceResult
 import dev.undertone.data.Playlist
-import dev.undertone.data.ImportQueue
 import dev.undertone.data.PlaylistEntry
 import dev.undertone.data.Preferences
 import dev.undertone.data.Track
@@ -68,7 +69,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val playlists = dao.playlists().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val playlistEntries = dao.playlistEntries().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     val unresolved = dao.unresolvedSongs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-    internal val imports = ImportQueue(app.contentResolver, app.library, viewModelScope)
+    internal val imports = app.imports
     val settings = app.settings.state
     val recent = app.settings.searches
     val downloads = app.downloads.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
@@ -90,6 +91,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     internal val shortcut = mutableShortcut.asStateFlow()
     private val mutableSharedLink = MutableStateFlow<String?>(null)
     internal val sharedLink = mutableSharedLink.asStateFlow()
+    private val linkInspector by lazy { LinkInspector(app.http) }
 
     init {
         future.addListener({
@@ -145,13 +147,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     internal fun receiveSharedLink(text: String) {
-        val link = Regex("https://[^\\s<>]+", RegexOption.IGNORE_CASE).find(text.take(8_000))
-            ?.value?.trimEnd('.', ',', ')', ']', '"', '\'')?.take(1_800)
-        if (link.isNullOrBlank()) {
+        if (text.isBlank()) {
             notify("The shared message does not contain an HTTPS link.")
             return
         }
-        mutableSharedLink.value = link
+        mutableSharedLink.value = text.take(8_000)
         requestShortcut(dev.undertone.navigation.AppShortcut.Downloads)
     }
 
@@ -310,11 +310,10 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         notify("Added to Downloads")
     }
 
-    fun direct(url: String, recording: Recording? = null) = launchAction {
-        if (recording == null) app.downloads.direct(url) else {
-            val link = httpsUrl(url) ?: throw ServiceError("Enter an HTTPS audio link.")
-            app.downloads.enqueue(SourceResult(recording.copy(mbid = "", isrc = ""), DIRECT, link.toString()))
-        }
+    internal suspend fun inspectLink(link: DownloadLink) = linkInspector.inspect(link)
+
+    internal fun direct(link: DownloadLink.Direct, title: String) = launchAction {
+        app.downloads.direct(link.url.toString(), title)
         notify("Added to Downloads")
     }
 

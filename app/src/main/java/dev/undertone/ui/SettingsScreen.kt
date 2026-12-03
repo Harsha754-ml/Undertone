@@ -41,11 +41,18 @@ private const val SPONSORSHIP_URL = "https://github.com/sponsors/harsha754-ml"
             item { PreferenceChips("Accent", draft.accent, listOf("Stone", "Copper", "Slate", "Wallpaper")) { draft = draft.copy(accent = it) } }
             item { SettingSwitch("Show album artwork", draft.artwork) { draft = draft.copy(artwork = it) } }
             item { SettingSwitch("Control animations", draft.motion) { draft = draft.copy(motion = it) } }
-            item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Library and playback") }
+            item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Library") }
             item { PreferenceChips("Collection layout", draft.albumLayout, listOf("Grid", "List")) { draft = draft.copy(albumLayout = it) } }
             item { PreferenceChips("Start screen", draft.start, Destination.entries.map(Destination::label)) { draft = draft.copy(start = it) } }
             item { PreferenceChips("Track order", draft.sort, listOf("Recently added", "Title", "Artist", "Recently played")) { draft = draft.copy(sort = it) } }
+            item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Playback") }
             item { SettingSwitch("Remember playback queue", draft.resume) { draft = draft.copy(resume = it) } }
+            item {
+                SettingSwitch("Stop playback when app is closed", draft.stopPlaybackOnTaskRemoval,
+                    "Automatically stop music when the application is removed from Recent Apps.") {
+                    draft = draft.copy(stopPlaybackOnTaskRemoval = it)
+                }
+            }
             if (folders.isNotEmpty()) {
                 item { SectionHeading("Folder visibility", "Hidden folders stay on your device and in existing playlists.") }
                 items(folders, key = { it }) { folder ->
@@ -95,9 +102,9 @@ private const val SPONSORSHIP_URL = "https://github.com/sponsors/harsha754-ml"
     }
 }
 
-@Composable private fun SettingSwitch(label: String, value: Boolean, change: (Boolean) -> Unit) {
-    ListItem(headlineContent = { Text(label) }, trailingContent = { Switch(value, change,
-        modifier = Modifier.semanticsLabel(label)) })
+@Composable private fun SettingSwitch(label: String, value: Boolean, description: String? = null, change: (Boolean) -> Unit) {
+    ListItem(headlineContent = { Text(label) }, supportingContent = description?.let { { Text(it) } },
+        trailingContent = { Switch(value, change, modifier = Modifier.semanticsLabel(label)) })
 }
 
 @Composable private fun ProviderField(

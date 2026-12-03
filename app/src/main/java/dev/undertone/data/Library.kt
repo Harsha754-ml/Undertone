@@ -121,7 +121,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
                 }
                 dao.deleteTrack(existing.id)
             }
-            val metadata = readTrack(id, Uri.fromFile(file), filename, hint, hash, file.length(), mime, expectedFormat)
+            val metadata = readTrack(id, Uri.fromFile(file), filename, hint, hash, file.length(), mime, expectedFormat, audioOnly = shared)
                 .copy(recordingId = recordingKey.orEmpty())
             val targetName = safeComponent(metadata.title, "Track") + "." + metadata.format
             val primary = shared && Build.VERSION.SDK_INT >= 29
@@ -190,12 +190,16 @@ class Library(private val context: Context, val dao: LibraryDao) {
 
     private fun readTrack(
         id: String, uri: Uri, filename: String, hint: Recording, hash: String?, size: Long, mimeHint: String,
-        expectedFormat: String = ""
+        expectedFormat: String = "", audioOnly: Boolean = false
     ): Track {
         val extractor = MediaExtractor()
         val audioFormat = try {
             extractor.setDataSource(context, uri, null)
-            val (index, format) = (0 until extractor.trackCount).asSequence().map { it to extractor.getTrackFormat(it) }
+            val formats = List(extractor.trackCount, extractor::getTrackFormat)
+            if (audioOnly && formats.any { it.getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true }) {
+                throw ServiceError("This file contains video. Choose a direct audio file.")
+            }
+            val (index, format) = formats.withIndex().asSequence()
                 .firstOrNull { (_, format) -> format.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
                 ?: throw ServiceError("This file does not contain a supported audio track.")
             if (hash != null) {
@@ -266,21 +270,8 @@ class Library(private val context: Context, val dao: LibraryDao) {
     private fun sniffAudio(file: File): String {
         val header = ByteArray(16)
         val count = file.inputStream().use { it.read(header) }
-        if (count < 12) throw ServiceError("This file is empty or damaged.")
-        fun has(index: Int, signature: String) = signature.toByteArray().indices.all {
-            index + it < count && header[index + it] == signature[it].code.toByte()
-        }
-        val first = header[0].toInt() and 255
-        val second = header[1].toInt() and 255
-        return when {
-            (has(0, "RIFF") || has(0, "RF64")) && has(8, "WAVE") -> "audio/wav"
-            has(0, "fLaC") -> "audio/flac"
-            has(0, "OggS") -> "audio/ogg"
-            has(4, "ftyp") -> "audio/mp4"
-            has(0, "ID3") || (first == 255 && second and 224 == 224 && second and 6 != 0) -> "audio/mpeg"
-            first == 255 && second and 246 == 240 -> "audio/aac"
-            else -> throw ServiceError("Choose a supported MP3, FLAC, M4A, AAC, WAV, Ogg or Opus file.")
-        }
+        return audioContainer(header, count)
+            ?: throw ServiceError("Choose a supported MP3, FLAC, M4A, AAC, WAV, Ogg or Opus file.")
     }
 }
 

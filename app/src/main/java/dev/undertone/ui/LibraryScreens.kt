@@ -17,7 +17,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import dev.undertone.data.Track
 import dev.undertone.data.ImportStage
-import dev.undertone.network.httpsUrl
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun TrackOptions(track: Track, model: MusicViewModel, onDismiss: () -> Unit) {
@@ -67,7 +66,10 @@ import dev.undertone.network.httpsUrl
     OutlinedTextField(value, { onChange(it.take(200)) }, Modifier.fillMaxWidth(), label = { Text(label) }, singleLine = true)
 }
 
-@Composable internal fun DownloadsScreen(model: MusicViewModel, importAudio: () -> Unit, modifier: Modifier) {
+@Composable internal fun DownloadsScreen(
+    model: MusicViewModel, importAudio: () -> Unit, search: (String) -> Unit,
+    transfer: () -> Unit, modifier: Modifier
+) {
     val jobs by model.downloads.collectAsStateWithLifecycle()
     val imports by model.imports.state.collectAsStateWithLifecycle()
     val sharedLink by model.sharedLink.collectAsStateWithLifecycle()
@@ -145,7 +147,9 @@ import dev.undertone.network.httpsUrl
     if (direct || sharedLink != null) {
         val close = { direct = false; model.clearSharedLink() }
         key(sharedLink) {
-            DirectLinkDialog(close, { model.direct(it); close() }, initial = sharedLink.orEmpty())
+            DownloadLinkDialog(model, sharedLink.orEmpty(), close, { title -> close(); search(title) }, {
+                close(); transfer()
+            })
         }
     }
 }
@@ -158,27 +162,4 @@ import dev.undertone.network.httpsUrl
         LinearProgressIndicator(progress = { progress.value }, modifier = Modifier.fillMaxWidth())
     } else if (LocalMotion.current) LinearProgressIndicator(Modifier.fillMaxWidth())
     else LinearProgressIndicator(progress = { 0f }, modifier = Modifier.fillMaxWidth())
-}
-
-@Composable internal fun DirectLinkDialog(
-    onDismiss: () -> Unit, onSubmit: (String) -> Unit,
-    description: String = "Use a direct HTTPS link to audio you are authorized to download.",
-    initial: String = ""
-) {
-    var value by rememberSaveable { mutableStateOf(initial) }
-    val url = httpsUrl(value)
-    val serviceLink = url?.let { target ->
-        val hosts = listOf("spotify.com", "youtube.com", "youtu.be", "music.apple.com", "music.amazon.com",
-            "tidal.com", "deezer.com", "soundcloud.com", "tunemymusic.com")
-        hosts.any { target.host == it || target.host.endsWith(".$it") }
-    } == true
-    AlertDialog(onDismissRequest = onDismiss, title = { Text("Download audio") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Detail(if (serviceLink) "This service link opens a song, album, or playlist. Use a playlist export for transfer or search Undertone for an authorized audio source." else description)
-                OutlinedTextField(value, { value = it.take(1800) }, label = { Text("HTTPS audio URL") }, singleLine = true)
-            }
-        },
-        confirmButton = { Button(onClick = { onSubmit(value) }, enabled = url != null && !serviceLink) { Text("Queue download") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } })
 }

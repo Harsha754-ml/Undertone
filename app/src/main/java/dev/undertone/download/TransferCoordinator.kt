@@ -58,6 +58,7 @@ internal class DownloadStage(directory: File, name: String) {
 internal class TransferCoordinator(
     private val primary: TransferEngine,
     private val fallback: TransferEngine,
+    private val onFallback: (String, String) -> Unit = { _, _ -> },
     private val availableSpace: (File) -> Long = { it.usableSpace }
 ) {
     suspend fun download(
@@ -71,6 +72,7 @@ internal class TransferCoordinator(
         } catch (e: IOException) {
             currentCoroutineContext().ensureActive()
             if (authenticated || !e.isTransientTransport()) throw e
+            onFallback(fallback.label, e.javaClass.simpleName)
             transfer(fallback, source, authenticated = false, stage, onProgress)
         }
     }
@@ -86,7 +88,9 @@ internal class TransferCoordinator(
         var clean = authenticated
         repeat(7) {
             currentCoroutineContext().ensureActive()
-            if (httpsUrl(url.toString()) == null) throw TransferFailure("Use an HTTPS link to an authorized audio file.")
+            if (httpsUrl(url.toString()) == null || parseDownloadLink(url.toString()) !is DownloadLink.Direct) {
+                throw TransferFailure("Use an HTTPS link to an authorized audio file.")
+            }
             val urlHash = hashUrl(url)
             // A strong validator applies to one resource. A changed signed URL gets a clean transfer.
             val checkpoint = if (clean) null else stage.read()?.takeIf { it.urlHash == urlHash }

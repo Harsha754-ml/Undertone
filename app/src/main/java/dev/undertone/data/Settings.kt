@@ -23,6 +23,7 @@ data class Preferences(
     val start: String = "Home",
     val sort: String = "Recently added",
     val resume: Boolean = true,
+    val stopPlaybackOnTaskRemoval: Boolean = true,
     val motion: Boolean = true,
     val hiddenFolders: Set<String> = emptySet(),
     val wifiOnly: Boolean = true,
@@ -52,6 +53,7 @@ class Settings(context: Context) {
         edit.putString("start", value.start)
         edit.putString("sort", value.sort)
         edit.putBoolean("resume", value.resume)
+        edit.putBoolean("stopPlaybackOnTaskRemoval", value.stopPlaybackOnTaskRemoval)
         edit.putBoolean("motion", value.motion)
         edit.putStringSet("hiddenFolders", value.hiddenFolders)
         edit.putBoolean("wifi", value.wifiOnly)
@@ -82,6 +84,7 @@ class Settings(context: Context) {
         start = prefs.getString("start", "Home").orEmpty(),
         sort = prefs.getString("sort", "Recently added").orEmpty(),
         resume = prefs.getBoolean("resume", true),
+        stopPlaybackOnTaskRemoval = prefs.getBoolean("stopPlaybackOnTaskRemoval", true),
         motion = prefs.getBoolean("motion", true),
         hiddenFolders = prefs.getStringSet("hiddenFolders", emptySet()).orEmpty().toSet(),
         wifiOnly = prefs.getBoolean("wifi", true),

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- Recognized YouTube and YouTube Music shares, explained source restrictions, and verified direct audio links before queueing.
+- Added a default-on option to stop playback when the app is removed from Recent Apps. A new launch restores the saved queue paused.
+
 ## 0.3.0
 
 - Added HTTPS byte-range recovery, a second HTTPS transport for transient public-file failures, and bounded concurrent transfers.
