@@ -1,0 +1,102 @@
+package dev.undertone.data
+
+import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.json.JSONArray
+
+data class Preferences(
+    val appearance: String = "System",
+    val wifiOnly: Boolean = true,
+    val folderStyle: String = "Language / Album",
+    val audd: String = "",
+    val jamendo: String = "",
+    val server: String = "",
+    val serverUser: String = "",
+    val serverPassword: String = ""
+)
+
+class Settings(context: Context) {
+    private val prefs = context.getSharedPreferences("preferences", Context.MODE_PRIVATE)
+    private val secrets = DeviceSecrets()
+    private val mutable = MutableStateFlow(load())
+    val state = mutable.asStateFlow()
+    private val recent = MutableStateFlow(readSearches())
+    val searches = recent.asStateFlow()
+
+    @Synchronized fun save(value: Preferences) {
+        val edit = prefs.edit()
+        edit.putString("appearance", value.appearance)
+        edit.putBoolean("wifi", value.wifiOnly)
+        edit.putString("folders", value.folderStyle)
+        edit.putString("jamendo", value.jamendo)
+        edit.putString("server", value.server)
+        edit.putString("user", value.serverUser)
+        edit.putString("audd", if (value.audd.isBlank()) "" else secrets.encrypt(value.audd))
+        edit.putString("password", if (value.serverPassword.isBlank()) "" else secrets.encrypt(value.serverPassword))
+        check(edit.commit()) { "Could not save settings." }
+        mutable.value = value
+    }
+
+    @Synchronized fun remember(query: String) {
+        recent.value = (listOf(query) + recent.value.filterNot { it.equals(query, true) }).take(8)
+        prefs.edit().putString("searches", JSONArray(recent.value).toString()).apply()
+    }
+
+    private fun readSearches(): List<String> = runCatching {
+        val array = JSONArray(prefs.getString("searches", "[]"))
+        List(array.length()) { array.getString(it) }
+    }.getOrDefault(emptyList())
+
+    private fun load() = Preferences(
+        appearance = prefs.getString("appearance", "System").orEmpty(),
+        wifiOnly = prefs.getBoolean("wifi", true),
+        folderStyle = prefs.getString("folders", "Language / Album").orEmpty(),
+        audd = secret("audd"),
+        jamendo = prefs.getString("jamendo", "").orEmpty(),
+        server = prefs.getString("server", "").orEmpty(),
+        serverUser = prefs.getString("user", "").orEmpty(),
+        serverPassword = secret("password")
+    )
+
+    private fun secret(name: String): String =
+        prefs.getString(name, "").orEmpty().takeIf(String::isNotBlank)?.let {
+            runCatching { secrets.decrypt(it) }.getOrDefault("")
+        }.orEmpty()
+}
+
+private class DeviceSecrets {
+    private val alias = "undertone-provider-credentials"
+
+    @Synchronized private fun key(): SecretKey {
+        val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+        (store.getKey(alias, null) as? SecretKey)?.let { return it }
+        return KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").apply {
+            init(KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .build())
+        }.generateKey()
+    }
+
+    fun encrypt(text: String): String {
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key()) }
+        return Base64.encodeToString(cipher.iv + cipher.doFinal(text.toByteArray()), Base64.NO_WRAP)
+    }
+
+    fun decrypt(text: String): String {
+        val bytes = Base64.decode(text, Base64.NO_WRAP)
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding").apply {
+            init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, bytes.copyOf(12)))
+        }
+        return cipher.doFinal(bytes, 12, bytes.size - 12).decodeToString()
+    }
+}
