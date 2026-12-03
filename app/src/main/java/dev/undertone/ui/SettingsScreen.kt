@@ -21,7 +21,7 @@ import dev.undertone.data.Track
 
 private const val PROJECT_URL = "https://github.com/Harsha754-ml/Undertone"
 private const val AUTHOR_URL = "https://github.com/Harsha754-ml"
-private val sponsorshipUrl: String? = null
+private const val SPONSORSHIP_URL = "https://github.com/sponsors/harsha754-ml"
 
 @Composable internal fun SettingsScreen(prefs: Preferences, tracks: List<Track>, model: MusicViewModel, modifier: Modifier) {
     var draft by remember(prefs) { mutableStateOf(prefs) }
@@ -64,10 +64,8 @@ private val sponsorshipUrl: String? = null
             item { ProviderField("Server password", draft.serverPassword, secret = true) { draft = draft.copy(serverPassword = it) } }
             item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Sponsor this project") }
             item {
-                Detail("Undertone is developed by harsha754-ml. Follow the project on GitHub for sponsorship updates.")
-                TextButton(onClick = { link(sponsorshipUrl ?: AUTHOR_URL) }) {
-                    Text(if (sponsorshipUrl == null) "View GitHub profile" else "Sponsor on GitHub")
-                }
+                Detail("Voluntary sponsorship supports continued development by harsha754-ml. All core features are free.")
+                TextButton(onClick = { link(SPONSORSHIP_URL) }) { Text("Sponsor on GitHub") }
             }
             item { SectionHeading("Contributing", "Share feedback, report an issue, or help improve Undertone.") }
             item {
@@ -76,6 +74,7 @@ private val sponsorshipUrl: String? = null
                     TextButton(onClick = { link("$PROJECT_URL/issues") }) { Text("Report an issue") }
                 }
             }
+            item { TextButton(onClick = { link(AUTHOR_URL) }) { Text("Developer profile") } }
         }
         if (draft != prefs) Surface(color = MaterialTheme.colorScheme.surfaceContainer) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp), horizontalArrangement = Arrangement.End,
