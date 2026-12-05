@@ -69,6 +69,8 @@ private const val SPONSORSHIP_URL = "https://github.com/sponsors/harsha754-ml"
             item { ProviderField("Personal server HTTPS URL", draft.server, type = KeyboardType.Uri) { draft = draft.copy(server = it.trim()) } }
             item { ProviderField("Server username", draft.serverUser) { draft = draft.copy(serverUser = it.trim()) } }
             item { ProviderField("Server password", draft.serverPassword, secret = true) { draft = draft.copy(serverPassword = it) } }
+            item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Software Update") }
+            item { SoftwareUpdate() }
             item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Sponsor this project") }
             item {
                 Detail("Voluntary sponsorship supports continued development by harsha754-ml. All core features are free.")

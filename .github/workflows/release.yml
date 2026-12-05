@@ -1,0 +1,83 @@
+name: Publish Android release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version name (for example 1.0.1)
+        required: true
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: undertone-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
+      - name: Validate version and signing configuration
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE_BASE64: ${{ secrets.UNDERTONE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -n "$KEYSTORE_BASE64" && test -n "$STORE_PASSWORD" && test -n "$KEY_ALIAS" && test -n "$KEY_PASSWORD"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/undertone.jks"
+          chmod 600 "$RUNNER_TEMP/undertone.jks"
+          code=$((10000 + GITHUB_RUN_NUMBER))
+          test "$code" -le 2100000000
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Version already exists"; exit 1; fi
+          previous=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
+          if [ -n "$previous" ]; then
+            gh release download "$previous" --pattern update.json --dir "$RUNNER_TEMP"
+            python3 -c 'import json,sys; assert int(sys.argv[1]) > json.load(open(sys.argv[2]))["versionCode"]' "$code" "$RUNNER_TEMP/update.json"
+            python3 -c 'import json,sys; a=tuple(map(int,json.load(open(sys.argv[1]))["versionName"].split("."))); b=tuple(map(int,sys.argv[2].split("."))); assert b > a' "$RUNNER_TEMP/update.json" "$VERSION"
+          fi
+          echo "RELEASE_CODE=$code" >> "$GITHUB_ENV"
+      - name: Build and test signed APK
+        env:
+          UNDERTONE_KEYSTORE: ${{ runner.temp }}/undertone.jks
+          UNDERTONE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
+          UNDERTONE_KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
+          UNDERTONE_KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
+          VERSION: ${{ inputs.version }}
+        run: bash gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleRelease -PreleaseVersionCode="$RELEASE_CODE" -PreleaseVersionName="$VERSION"
+      - name: Verify APK and prepare metadata
+        env:
+          VERSION: ${{ inputs.version }}
+          UNDERTONE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
+          UNDERTONE_KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          expected=$(keytool -list -keystore "$RUNNER_TEMP/undertone.jks" -storepass:env UNDERTONE_STORE_PASSWORD -alias "$UNDERTONE_KEY_ALIAS" | sed -n 's/.*SHA256: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/Signer #1 certificate SHA-256 digest: //p')
+          test -n "$expected" && test "$expected" = "$actual"
+          if [ -f "$RUNNER_TEMP/update.json" ]; then
+            python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["certificateSha256"] == sys.argv[2]' "$RUNNER_TEMP/update.json" "$actual"
+          fi
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "package: name='dev.undertone' versionCode='$RELEASE_CODE' versionName='$VERSION'"
+          cp "$APK" undertone.apk
+          sha256sum undertone.apk > undertone.apk.sha256
+          python3 -c 'import json,sys; json.dump({"versionName":sys.argv[1],"versionCode":int(sys.argv[2]),"sha256":sys.argv[3],"certificateSha256":sys.argv[4]},open("update.json","w"))' "$VERSION" "$RELEASE_CODE" "$(sha256sum undertone.apk | cut -d' ' -f1)" "$actual"
+      - name: Publish verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: gh release create "v$VERSION" undertone.apk undertone.apk.sha256 update.json --target "$GITHUB_SHA" --title "Undertone $VERSION" --generate-notes

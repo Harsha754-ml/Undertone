@@ -13,9 +13,18 @@ android {
         applicationId = "dev.undertone"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.1"
+        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 4
+        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "0.3.1"
     }
+    signingConfigs {
+        create("releaseKey") {
+            storeFile = System.getenv("UNDERTONE_KEYSTORE")?.let(::file)
+            storePassword = System.getenv("UNDERTONE_STORE_PASSWORD")
+            keyAlias = System.getenv("UNDERTONE_KEY_ALIAS")
+            keyPassword = System.getenv("UNDERTONE_KEY_PASSWORD")
+        }
+    }
+    buildTypes { getByName("release") { if (System.getenv("UNDERTONE_KEYSTORE") != null) signingConfig = signingConfigs.getByName("releaseKey") } }
     buildFeatures { compose = true }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
