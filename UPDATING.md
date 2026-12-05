@@ -29,4 +29,12 @@ Open **Actions → Publish Android release → Run workflow** and enter a higher
 
 The local Android debug keystore matches the public signing certificate of the preserved 0.3.0 debug APK (SHA-256 `cd0b6f6614346f59fd742a1067bb380634c237a87cdf21b3c2f004b17d2544c0`). Compare the certificate of the APK installed on the phone before relying on that match. A freshly generated release key cannot install over a debug-signed installation. Android normally deletes private app data when uninstalling, and Undertone currently disables Android backup. Export playlists and preserve music files before any required reinstall. Reusing a debug key has security implications because its standard password is widely known.
 
+To use the matching local debug key instead of creating a new release key, copy it to the clipboard with:
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")) | Set-Clipboard
+```
+
+Set `UNDERTONE_KEYSTORE_BASE64` to the clipboard value, `UNDERTONE_KEY_ALIAS` to `androiddebugkey`, and both password secrets to `android`. Clear the clipboard after saving the secret. Keep a secure backup of the keystore.
+
 GitHub access and configured secrets are needed to execute the release workflow. Update installation requires Android's permission to install apps from Undertone and confirmation in the system installer.
