@@ -34,6 +34,50 @@ android {
 kotlin { jvmToolchain(17) }
 room { schemaDirectory("$projectDir/schemas") }
 
+// The native surface is isolated behind an opt-in debug build until it passes parity testing.
+if (providers.gradleProperty("runePreview").orNull == "true") {
+    val abi = providers.gradleProperty("runeAbi").orElse("x86_64").get()
+    val target = when (abi) {
+        "x86_64" -> "x86_64-linux-android"
+        "arm64-v8a" -> "aarch64-linux-android"
+        else -> error("Unsupported Rune preview ABI: $abi")
+    }
+    val sdk = System.getenv("ANDROID_HOME") ?: error("Set ANDROID_HOME for the Rune preview")
+    val host = if (System.getProperty("os.name").startsWith("Windows")) "windows-x86_64" else "linux-x86_64"
+    val ndkBin = file("$sdk/ndk/28.2.13676358/toolchains/llvm/prebuilt/$host/bin")
+    val clang = file("$ndkBin/${target}26-clang" + if (host.startsWith("windows")) ".cmd" else "")
+    val llvmAr = file("$ndkBin/llvm-ar" + if (host.startsWith("windows")) ".exe" else "")
+    val nativeDir = layout.buildDirectory.dir("rune-preview/jniLibs")
+    val buildRunePreview = tasks.register<Exec>("buildRunePreview") {
+        workingDir(rootProject.file("rune-preview"))
+        commandLine("cargo", "+1.99.1", "build", "--locked", "--target", target)
+        environment("CARGO_TARGET_${target.uppercase().replace('-', '_')}_LINKER", clang.absolutePath)
+        environment("CC_${target.replace('-', '_')}", clang.absolutePath)
+        environment("AR_${target.replace('-', '_')}", llvmAr.absolutePath)
+        doLast {
+            copy {
+                from(rootProject.file("rune-preview/target/$target/debug/libundertone_rune_preview.so"))
+                into(nativeDir.get().dir(abi))
+            }
+            project.exec {
+                commandLine(
+                    file("$ndkBin/llvm-strip" + if (host.startsWith("windows")) ".exe" else "").absolutePath,
+                    "--strip-unneeded",
+                    nativeDir.get().file("$abi/libundertone_rune_preview.so").asFile.absolutePath
+                )
+            }
+        }
+    }
+    android.sourceSets.getByName("debug").apply {
+        java.srcDir(rootProject.file("third_party/rune/crates/rune/android/src/main/java"))
+        manifest.srcFile("src/runePreview/AndroidManifest.xml")
+        jniLibs.srcDir(nativeDir)
+    }
+    tasks.configureEach {
+        if (name == "preDebugBuild") dependsOn(buildRunePreview)
+    }
+}
+
 dependencies {
     implementation(platform("androidx.compose:compose-bom:2026.03.00"))
     implementation("androidx.compose.material3:material3")

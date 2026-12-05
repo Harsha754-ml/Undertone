@@ -1,0 +1,4 @@
+[submodule "third_party/rune"]
+	path = third_party/rune
+	url = https://github.com/anomalyco/rune.git
+	branch = dev

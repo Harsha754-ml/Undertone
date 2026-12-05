@@ -3,6 +3,7 @@
 /.idea/
 /local.properties
 **/build/
+rune-preview/target/
 *.jks
 *.keystore
 .env
