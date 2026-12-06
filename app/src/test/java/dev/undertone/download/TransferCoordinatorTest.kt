@@ -101,6 +101,35 @@ class TransferCoordinatorTest {
         assertFalse(stage.file.exists())
     }
 
+    @Test fun usesEstimatedLengthForProgressWithoutTreatingItAsExact() = runBlocking {
+        val stage = stage()
+        val primary = Fixture("Cobalt tunnel") {
+            response(200, -1, mapOf("Estimated-Content-Length" to "10"), "123456789")
+        }
+        val progress = mutableListOf<TransferProgress>()
+        TransferCoordinator(primary, Fixture("Fallback") { error("No fallback needed") })
+            .download(request, false, stage, { progress += it })
+        assertEquals("123456789", stage.file.readText())
+        assertEquals(10L, progress.last().total)
+        assertEquals(9L, progress.last().bytes)
+    }
+
+    @Test fun trustedResolvedMediaMayRedirectButCredentialsDoNotCrossHosts() = runBlocking {
+        val request = request.newBuilder().header("Authorization", "Api-Key test-only").build()
+        val primary = Fixture("Configured resolver") {
+            if (it.url.host == request.url.host) {
+                response(302, -1, mapOf("Location" to "https://rr1.googlevideo.com/audio")) { null }
+            } else {
+                assertNull(it.header("Authorization"))
+                response(200, 4, emptyMap(), "data")
+            }
+        }
+        val fallback = Fixture("Fallback") { error("No fallback needed") }
+        val stage = stage()
+        TransferCoordinator(primary, fallback).download(request, false, stage, allowResolvedMedia = true)
+        assertEquals("data", stage.file.readText())
+    }
+
     private fun stage() = DownloadStage(files.newFolder(), "local")
 
     private suspend fun failure(block: suspend () -> Unit): TransferFailure {

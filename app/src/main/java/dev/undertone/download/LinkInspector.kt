@@ -25,6 +25,7 @@ internal sealed interface LinkReview {
     data object LoadingMetadata : LinkReview
     data class Ready(val name: String, val format: String, val bytes: Long?) : LinkReview
     data class Listing(val metadata: LinkMetadata) : LinkReview
+    data class CobaltReady(val media: CobaltMedia) : LinkReview
     data class Unavailable(val message: String) : LinkReview
     data class Failed(val message: String, val retry: Boolean) : LinkReview
 }

@@ -15,10 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.undertone.download.DownloadLink
 import dev.undertone.download.LinkReview
 import dev.undertone.download.parseDownloadLink
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 @Composable internal fun DownloadLinkDialog(
     model: MusicViewModel, initial: String, close: () -> Unit, search: (String) -> Unit, transfer: () -> Unit
@@ -27,6 +29,9 @@ import kotlinx.coroutines.delay
     var attempt by remember { mutableIntStateOf(0) }
     val link = remember(input) { parseDownloadLink(input) }
     val context = LocalContext.current
+    val prefs by model.settings.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
+    var cobaltLoading by remember(link) { mutableStateOf(false) }
     var review by remember(link, attempt) { mutableStateOf<LinkReview?>(null) }
     val pending = review
     LaunchedEffect(link, attempt) {
@@ -93,6 +98,11 @@ import kotlinx.coroutines.delay
                         Detail("YouTube provides a video listing. Downloading its audio requires a separately authorized audio source.")
                         TextButton(onClick = { search(pending.metadata.title) }) { Text("Search authorized sources") }
                     }
+                    is LinkReview.CobaltReady -> {
+                        SectionHeading(pending.media.filename)
+                        Detail("Audio extraction is ready through your configured Cobalt instance. File size is reported during transfer.")
+                        Detail("The link was sent to the instance you configured in Settings.")
+                    }
                     is LinkReview.Unavailable -> Detail(pending.message)
                     is LinkReview.Failed -> {
                         Detail(pending.message)
@@ -116,13 +126,38 @@ import kotlinx.coroutines.delay
                     }
                     else -> Unit
                 }
+                if (link !is DownloadLink.Invalid && link !is DownloadLink.Empty &&
+                    pending !is LinkReview.CobaltReady && prefs.cobaltEnabled && prefs.cobaltConsent) {
+                    Detail("Use your configured instance only for media you own or are authorized to save.")
+                    OutlinedButton(enabled = !cobaltLoading, onClick = {
+                        cobaltLoading = true
+                        scope.launch {
+                            try {
+                                review = model.inspectCobalt(link)
+                            } catch (error: Exception) {
+                                review = LinkReview.Failed(error.message ?: "The configured media instance could not process this link.", false)
+                            } finally {
+                                cobaltLoading = false
+                            }
+                        }
+                    }) {
+                        if (cobaltLoading) CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        else Text("Try configured Cobalt instance")
+                    }
+                }
             }
         },
         confirmButton = {
-            if (ready != null && link is DownloadLink.Direct) Button(onClick = {
-                model.direct(link, ready.name)
-                close()
-            }) { Text("Queue download") }
+            when {
+                ready != null && link is DownloadLink.Direct -> Button(onClick = {
+                    model.direct(link, ready.name)
+                    close()
+                }) { Text("Queue download") }
+                pending is LinkReview.CobaltReady -> Button(onClick = {
+                    model.downloadCobalt(link, pending.media)
+                    close()
+                }) { Text("Queue audio") }
+            }
         },
         dismissButton = { TextButton(onClick = close) { Text("Close") } }
     )

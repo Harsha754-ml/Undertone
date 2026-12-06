@@ -64,6 +64,21 @@ private const val SPONSORSHIP_URL = "https://github.com/sponsors/harsha754-ml"
             item { HorizontalDivider(); Spacer(Modifier.height(9.dp)); SectionHeading("Downloads") }
             item { SettingSwitch("Unmetered networks only", draft.wifiOnly) { draft = draft.copy(wifiOnly = it) } }
             item { PreferenceChips("Organize saved files", draft.folderStyle, listOf("Language / Album", "Album", "Flat")) { draft = draft.copy(folderStyle = it) } }
+            item { SectionHeading("Optional media fallback", "Undertone does not operate a media extraction server. Configure an instance you own or have permission to use.") }
+            item { SettingSwitch("Enable Cobalt fallback", draft.cobaltEnabled) { draft = draft.copy(cobaltEnabled = it) } }
+            item {
+                SettingSwitch("Allow sending links to this instance", draft.cobaltConsent,
+                    "When enabled, a link you choose to process is sent to the configured instance. Do not use an instance you do not trust.") {
+                    draft = draft.copy(cobaltConsent = it)
+                }
+            }
+            item { ProviderField("Cobalt instance HTTPS URL", draft.cobaltInstance, type = KeyboardType.Uri) { draft = draft.copy(cobaltInstance = it.trim()) } }
+            item { ProviderField("Cobalt API key (optional)", draft.cobaltApiKey, secret = true) { draft = draft.copy(cobaltApiKey = it.trim()) } }
+            item {
+                TextButton(onClick = { model.checkCobalt() }, enabled = draft.cobaltEnabled && draft.cobaltConsent && draft.cobaltInstance.isNotBlank()) {
+                    Text("Check Cobalt connection")
+                }
+            }
             item { SectionHeading("Optional music sources", "You can import and play local audio without a provider account.") }
             item { ProviderField("Jamendo client ID", draft.jamendo) { draft = draft.copy(jamendo = it.trim()) } }
             item { ProviderField("Personal server HTTPS URL", draft.server, type = KeyboardType.Uri) { draft = draft.copy(server = it.trim()) } }

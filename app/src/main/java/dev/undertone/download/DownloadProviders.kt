@@ -9,12 +9,13 @@ internal data class DownloadSelection(val source: String, val resource: String, 
 internal interface DownloadProvider {
     val name: String
     val authenticated: Boolean get() = false
+    val trustedResolution: Boolean get() = false
     val refreshesLinks: Boolean get() = false
     suspend fun request(selection: DownloadSelection, settings: Preferences): Request
 }
 
 internal class DownloadProviders(http: Http) {
-    private val sources = listOf(DirectProvider, JamendoProvider(http), PersonalServerProvider(http)).associateBy { it.name }
+    private val sources = listOf(DirectProvider, JamendoProvider(http), PersonalServerProvider(http), CobaltProvider(CobaltEngine(http))).associateBy { it.name }
 
     fun resolve(name: String): DownloadProvider = sources[name] ?: throw ServiceError("This source does not offer downloads.")
 
@@ -50,4 +51,22 @@ internal class DownloadProviders(http: Http) {
             return SubsonicSource(http, settings).download(selection.resource)
         }
     }
+
+    private class CobaltProvider(private val engine: CobaltEngine) : DownloadProvider {
+        override val name = COBALT
+        override val trustedResolution = true
+
+        override suspend fun request(selection: DownloadSelection, settings: Preferences): Request {
+            val media = engine.resolve(selection.resource, settings)
+            return Request.Builder().url(media.url).header("Accept", "audio/*, application/octet-stream")
+                .apply {
+                    val instance = dev.undertone.network.httpsUrl(settings.cobaltInstance)
+                    if (instance?.host == media.url.host && settings.cobaltApiKey.isNotBlank()) {
+                        header("Authorization", "Api-Key ${settings.cobaltApiKey}")
+                    }
+                }.build()
+        }
+    }
 }
+
+internal const val COBALT = "cobalt"

@@ -17,6 +17,7 @@ import androidx.media3.session.SessionToken
 import dev.undertone.UndertoneApplication
 import dev.undertone.download.DownloadLink
 import dev.undertone.download.LinkInspector
+import dev.undertone.download.CobaltMedia
 import dev.undertone.core.Recording
 import dev.undertone.core.SourceResult
 import dev.undertone.data.Playlist
@@ -312,6 +313,29 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
 
     internal suspend fun inspectLink(link: DownloadLink) = linkInspector.inspect(link)
 
+    internal suspend fun inspectCobalt(link: DownloadLink): dev.undertone.download.LinkReview = withContext(Dispatchers.IO) {
+        val source = when (link) {
+            is DownloadLink.Direct -> link.url.toString()
+            is DownloadLink.External -> link.url.toString()
+            is DownloadLink.YouTube -> link.video?.let { link.url.toString() }
+            else -> null
+        } ?: throw ServiceError("Choose one supported media link to use the configured instance.")
+        dev.undertone.download.LinkReview.CobaltReady(app.downloads.cobalt.resolve(source, settings.value))
+    }
+
+    internal fun downloadCobalt(link: DownloadLink, media: CobaltMedia) = launchAction {
+        val source = when (link) {
+            is DownloadLink.Direct -> link.url.toString()
+            is DownloadLink.External -> link.url.toString()
+            is DownloadLink.YouTube -> link.url.toString()
+            else -> throw ServiceError("Choose one supported media link.")
+        }
+        app.downloads.enqueueCobalt(source, media)
+        notify("Added to downloads. The configured instance will process the link again when the transfer starts.")
+    }
+
+    fun checkCobalt() = launchAction { notify(app.downloads.checkCobalt()) }
+
     internal fun direct(link: DownloadLink.Direct, title: String) = launchAction {
         app.downloads.direct(link.url.toString(), title)
         notify("Added to Downloads")
@@ -323,6 +347,12 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
         if (value.server.isNotBlank() && httpsUrl(value.server)?.let { it.query == null && it.fragment == null } != true) {
             throw ServiceError("Enter a valid HTTPS server base URL.")
         }
+        if (value.cobaltInstance.isNotBlank() && httpsUrl(value.cobaltInstance)?.let {
+                it.query == null && it.fragment == null && it.encodedPath.split('/').none { part -> part == ".." }
+            } != true) {
+            throw ServiceError("Enter a valid HTTPS Cobalt instance base URL without query parameters or fragments.")
+        }
+        if (value.cobaltApiKey.length > 1024) throw ServiceError("The Cobalt API key is too long.")
         withContext(Dispatchers.IO) {
             app.settings.save(value)
             if (!value.resume) app.getSharedPreferences("playback", Context.MODE_PRIVATE).edit { clear() }

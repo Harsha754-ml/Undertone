@@ -2,11 +2,17 @@
 
 ## Request and recovery
 
-WorkManager stores the selected provider, resource, recording metadata, format and network constraint. Direct HTTPS, Jamendo and OpenSubsonic each resolve the selection through a provider adapter. A shared two-slot queue limits active workers. The job uses exponential backoff with up to four WorkManager attempts for eligible failures.
+WorkManager stores the selected provider, resource, recording metadata, format and network constraint. Direct HTTPS, Jamendo, OpenSubsonic and the optional configured Cobalt instance resolve the selection through provider adapters. Cobalt links are re-resolved when a worker starts or retries, so expiring tunnel URLs are not stored in persistent work data. A shared two-slot queue limits active workers. The job uses exponential backoff with up to four WorkManager attempts for eligible failures.
 
 OkHttp handles the initial request. For public HTTPS files, a transient transport failure can fall back to Android's HTTPS stack using the same resource and selected format. Both paths require HTTPS and verify each redirect. Personal-server requests stay on the first transport and reject redirects. Permission failures, unsupported audio and TLS validation failures do not trigger transport fallback. The Jamendo adapter can refresh an expired link for the same track and format.
 
 A public transfer can resume when the exact effective URL, strong ETag and full byte length agree. The returned Content-Range and byte count must match the stored prefix. If the source ignores Range or supplies an incompatible representation, Undertone retries the full file. Android may evict partial cache files, in which case the transfer starts again. [HTTP Range and validators](https://www.rfc-editor.org/rfc/rfc9110.html) · [WorkManager retry behavior](https://developer.android.com/develop/background-work/background-tasks/persistent/getting-started/define-work)
+
+## Optional Cobalt fallback
+
+Cobalt is disabled by default. In Settings, the user must configure an HTTPS instance, enable the fallback, and separately consent to sending selected links to that instance. The import sheet then offers an explicit action; links are not sent automatically. API keys are encrypted with Android Keystore and are not written into WorkManager input data or logs. Requests use the documented `POST /` audio contract and map redirect, tunnel, picker, local-processing and structured error responses. Only HTTPS media results are accepted, and authorization headers are removed when a media transfer crosses to a different host. The existing audio validator prevents video or non-audio results from entering the music library.
+
+This adapter supports Cobalt audio results that can be delivered as a tunnel or redirect. Picker results need a selection UI, and `local-processing` results need an Android-compatible media processor; both fail with an actionable message. Cobalt does not provide a general metadata/format-discovery contract. The preview therefore uses its returned filename and does not invent bitrate or file-size details. The user must own the instance or have permission to use it; Undertone does not hardcode or contact a public Cobalt service.
 
 ## Storage and validation
 
@@ -21,7 +27,8 @@ Only validated files proceed to library storage. Byte-identical audio reuses the
 | OkHttp | Existing dependency with control over HTTPS, cancellation, headers and error classification. |
 | Android HTTPS | Platform transport for compatible public-file fallback. Adds no native dependency. |
 | Android DownloadManager | Consider for separate OS-managed download workflows. WorkManager and the current transports allow Undertone to verify responses before publication. |
-| yt-dlp and youtubedl-android | Extraction engine and Android runtime wrapper respectively. Review provider authorization, bundled dependencies and update verification before bringing in the runtime. |
+| yt-dlp and youtubedl-android | Not bundled. The reviewed wrapper bundles Python and FFmpeg-related Android artifacts and is GPL-3.0. Its ABI, native page-size, app-size, update integrity and distribution obligations need a deliberate review before adding it to Undertone. |
+| Cobalt API | Optional, explicit-consent adapter for a user-configured instance; requires no additional Android library. |
 | Seal | Reviewed as an Android reference built around the same extraction family. Its code is GPLv3. |
 | FFmpeg and FFprobe | Candidates for the later editing and deeper media-verification milestone. Platform inspection covers the current file checks without adding native binaries. FFmpeg licensing depends on the build configuration. |
 | aria2 | GPL-licensed native executable with extra protocols and dependencies. Direct HTTPS transfers are sufficient for the current rollout. |

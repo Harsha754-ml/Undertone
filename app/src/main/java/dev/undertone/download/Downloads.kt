@@ -47,6 +47,7 @@ data class DownloadRow(
 class Downloads(private val app: UndertoneApplication) {
     private val manager by lazy { WorkManager.getInstance(app) }
     internal val providers by lazy { DownloadProviders(app.http) }
+    internal val cobalt by lazy { CobaltEngine(app.http) }
     internal val transfer by lazy {
         TransferCoordinator(OkHttpTransfer(app.http.client), PlatformHttpsTransfer(), onFallback = { engine, reason ->
             Log.d("UndertoneDownload", "fallback=$engine category=$reason")
@@ -108,6 +109,13 @@ class Downloads(private val app: UndertoneApplication) {
         enqueue(SourceResult(Recording(name), DIRECT, url.toString()))
     }
 
+    internal fun enqueueCobalt(source: String, media: CobaltMedia): UUID {
+        val title = media.filename.substringBeforeLast('.', media.filename).ifBlank { "Imported audio" }
+        return enqueue(SourceResult(Recording(title), COBALT, source), Recording(title))
+    }
+
+    suspend fun checkCobalt(): String = cobalt.check(app.settings.state.value)
+
     suspend fun cancel(id: UUID) = withContext(Dispatchers.IO) {
         val directory = stagingDirectory(app)
         if (directory.isDirectory || directory.mkdirs() || directory.isDirectory) {
@@ -156,12 +164,14 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 Log.d("UndertoneDownload", "provider=${provider.name} attempt=${runAttemptCount + 1} transport=OkHttp")
                 val request = provider.request(selection, prefs)
                 try {
-                    app.downloads.transfer.download(request, provider.authenticated, stage, ::report)
+                    app.downloads.transfer.download(request, provider.authenticated, stage, ::report,
+                        allowResolvedMedia = provider.trustedResolution)
                 } catch (e: TransferFailure) {
                     if (!provider.refreshesLinks || e.status !in setOf(403, 404, 410)) throw e
                     val refreshed = provider.request(selection, prefs)
                     if (refreshed.url == request.url) throw e
-                    app.downloads.transfer.download(refreshed, provider.authenticated, stage, ::report)
+                    app.downloads.transfer.download(refreshed, provider.authenticated, stage, ::report,
+                        allowResolvedMedia = provider.trustedResolution)
                 }
                 if (cancelled.exists()) return@runSlot failure("Cancelled")
                 setProgress(workDataOf("percentage" to 99, "validating" to true))

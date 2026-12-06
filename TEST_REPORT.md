@@ -1,5 +1,13 @@
 # V3 verification report
 
+## Optional link import fallback
+
+- Added deterministic tests for Cobalt tunnel/redirect parsing, unsafe URLs, picker/local-processing responses and structured rate-limit errors, plus estimated transfer progress and authorization-header stripping on cross-host redirects.
+- Current verification: `:app:testDebugUnitTest`, `:app:lintDebug` and `:app:assembleDebug` succeeded; 31 JVM tests passed with 0 failures/errors, and lint reported 0 errors and 23 warnings. The debug APK was built but not installed because no Android device/emulator was connected.
+- The configured instance must be HTTPS, enabled, and covered by a separately saved user-consent setting. The app does not contact a hardcoded public service.
+- Live Cobalt import/download, authentication, rate limits, platform coverage, and expiry behavior require a user-authorized instance and were not exercised in this verification run.
+- The yt-dlp Android runtime, video output, picker selection, local FFmpeg processing, format discovery, and independent extractor updater are not implemented. The wrapper reviewed for Android currently declares GPL-3.0 and bundles Python/native components; compatibility, packaging, licensing, and the app's distribution license need review before adding it. [Wrapper license and setup](https://github.com/yausername/youtubedl-android)
+
 ## Build checks
 
 - V2 baseline assembly, unit tests and lint completed before changes. [Baseline report](V3_BASELINE.md)

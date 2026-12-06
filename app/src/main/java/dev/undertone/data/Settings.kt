@@ -27,6 +27,10 @@ data class Preferences(
     val motion: Boolean = true,
     val hiddenFolders: Set<String> = emptySet(),
     val wifiOnly: Boolean = true,
+    val cobaltEnabled: Boolean = false,
+    val cobaltConsent: Boolean = false,
+    val cobaltInstance: String = "",
+    val cobaltApiKey: String = "",
     val folderStyle: String = "Language / Album",
     val jamendo: String = "",
     val server: String = "",
@@ -57,6 +61,10 @@ class Settings(context: Context) {
         edit.putBoolean("motion", value.motion)
         edit.putStringSet("hiddenFolders", value.hiddenFolders)
         edit.putBoolean("wifi", value.wifiOnly)
+        edit.putBoolean("cobaltEnabled", value.cobaltEnabled)
+        edit.putBoolean("cobaltConsent", value.cobaltConsent)
+        edit.putString("cobaltInstance", value.cobaltInstance)
+        edit.putString("cobaltApiKey", if (value.cobaltApiKey.isBlank()) "" else secrets.encrypt(value.cobaltApiKey))
         edit.putString("folders", value.folderStyle)
         edit.putString("jamendo", value.jamendo)
         edit.putString("server", value.server)
@@ -88,6 +96,10 @@ class Settings(context: Context) {
         motion = prefs.getBoolean("motion", true),
         hiddenFolders = prefs.getStringSet("hiddenFolders", emptySet()).orEmpty().toSet(),
         wifiOnly = prefs.getBoolean("wifi", true),
+        cobaltEnabled = prefs.getBoolean("cobaltEnabled", false),
+        cobaltConsent = prefs.getBoolean("cobaltConsent", false),
+        cobaltInstance = prefs.getString("cobaltInstance", "").orEmpty(),
+        cobaltApiKey = secret("cobaltApiKey"),
         folderStyle = prefs.getString("folders", "Language / Album").orEmpty(),
         jamendo = prefs.getString("jamendo", "").orEmpty(),
         server = prefs.getString("server", "").orEmpty(),
