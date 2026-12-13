@@ -25,6 +25,8 @@ data class Preferences(
     val resume: Boolean = true,
     val stopPlaybackOnTaskRemoval: Boolean = true,
     val motion: Boolean = true,
+    val glass: Boolean = true,
+    val listeningHistory: Boolean = true,
     val hiddenFolders: Set<String> = emptySet(),
     val wifiOnly: Boolean = true,
     val cobaltEnabled: Boolean = false,
@@ -59,6 +61,8 @@ class Settings(context: Context) {
         edit.putBoolean("resume", value.resume)
         edit.putBoolean("stopPlaybackOnTaskRemoval", value.stopPlaybackOnTaskRemoval)
         edit.putBoolean("motion", value.motion)
+        edit.putBoolean("glass", value.glass)
+        edit.putBoolean("listeningHistory", value.listeningHistory)
         edit.putStringSet("hiddenFolders", value.hiddenFolders)
         edit.putBoolean("wifi", value.wifiOnly)
         edit.putBoolean("cobaltEnabled", value.cobaltEnabled)
@@ -94,6 +98,8 @@ class Settings(context: Context) {
         resume = prefs.getBoolean("resume", true),
         stopPlaybackOnTaskRemoval = prefs.getBoolean("stopPlaybackOnTaskRemoval", true),
         motion = prefs.getBoolean("motion", true),
+        glass = prefs.getBoolean("glass", true),
+        listeningHistory = prefs.getBoolean("listeningHistory", true),
         hiddenFolders = prefs.getStringSet("hiddenFolders", emptySet()).orEmpty().toSet(),
         wifiOnly = prefs.getBoolean("wifi", true),
         cobaltEnabled = prefs.getBoolean("cobaltEnabled", false),

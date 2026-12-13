@@ -72,6 +72,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     val unresolved = dao.unresolvedSongs().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     internal val imports = app.imports
     val settings = app.settings.state
+    internal val listeningHistory get() = app.listeningHistory
+    internal fun clearListeningHistory() = launchAction {
+        listeningHistory.clear()
+        notify("Listening history cleared")
+    }
     val recent = app.settings.searches
     val downloads = app.downloads.rows.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
     private val mutablePlayback = MutableStateFlow(Playback())

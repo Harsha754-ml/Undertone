@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
@@ -19,6 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.scale
@@ -27,6 +29,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import dev.undertone.data.Track
 import kotlinx.coroutines.delay
 
@@ -76,7 +81,8 @@ internal fun Modifier.semanticsLabel(label: String): Modifier = semantics { cont
 }
 
 @Composable internal fun MiniPlayer(playback: Playback, track: Track?, expand: () -> Unit, toggle: () -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).undertoneGlass(22)) {
+        GlassArtwork(track?.artwork.orEmpty(), Modifier.matchParentSize())
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.weight(1f).heightIn(min = 54.dp).clickable(onClickLabel = "Open now playing", onClick = expand).padding(horizontal = 5.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -169,10 +175,13 @@ internal fun Modifier.semanticsLabel(label: String): Modifier = semantics { cont
 @Composable private fun PositionControl(state: Playback, fallback: Long, model: MusicViewModel) {
     var scrub by remember(state.trackId) { mutableStateOf<Float?>(null) }
     var progress by remember(state.trackId, state.position) { mutableLongStateOf(state.position) }
-    LaunchedEffect(state.trackId, state.playing, state.position) {
-        while (state.playing) {
-            progress = model.position()
-            delay(400)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(lifecycle, state.trackId, state.playing, state.position) {
+        if (state.playing) lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                progress = model.position()
+                delay(400)
+            }
         }
     }
     val duration = state.duration.takeIf { it > 0 } ?: fallback

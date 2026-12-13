@@ -39,8 +39,10 @@ import dev.undertone.navigation.AppShortcut
 import dev.undertone.transfer.TransferViewModel
 
 internal enum class Destination(val label: String) {
-    Home("Home"), Library("Library"), Playlists("Playlists"), Search("Search"), Downloads("Downloads")
+    Home("Home"), Library("Library"), Playlists("Playlists"), Search("Search"), Downloads("Downloads"), Listening("Listening")
 }
+
+private val dockDestinations = Destination.entries.filterNot { it == Destination.Listening }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun MusicApp(model: MusicViewModel, transfer: TransferViewModel) {
@@ -114,7 +116,7 @@ internal enum class Destination(val label: String) {
             Row(Modifier.fillMaxSize()) {
                 if (expanded) NavigationRail {
                     Spacer(Modifier.height(14.dp))
-                    Destination.entries.forEach { page ->
+                    dockDestinations.forEach { page ->
                         NavigationRailItem(destination == page && !settings && !transferOpen, { select(page) },
                             icon = { DestinationIcon(page) }, label = { Text(page.label) })
                     }
@@ -137,6 +139,9 @@ internal enum class Destination(val label: String) {
                                 }) { Icon(Icons.Default.Close, if (settings) "Close settings" else "Close transfer") }
                             },
                             actions = {
+                                if (!settings && !transferOpen && destination != Destination.Listening) {
+                                    TextButton(onClick = { select(Destination.Listening) }) { Text("Stats") }
+                                }
                                 if (!settings && !transferOpen) IconButton(onClick = { model.stopPreview(); settings = true }) {
                                     Icon(Icons.Default.Settings, "Settings")
                                 }
@@ -144,14 +149,17 @@ internal enum class Destination(val label: String) {
                         )
                     },
                     bottomBar = {
-                        val safeInsets = if (expanded || settings || transferOpen) Modifier.navigationBarsPadding() else Modifier
-                        Column(safeInsets) {
+                        Column(Modifier.navigationBarsPadding().padding(horizontal = 12.dp, vertical = 6.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             if (playback.trackId.isNotBlank()) {
                                 val track = remember(allTracks, playback.trackId) { allTracks.firstOrNull { it.id == playback.trackId } }
                                 MiniPlayer(playback, track, { nowPlaying = true }, model::toggle)
                             }
-                            if (!expanded && !settings && !transferOpen) NavigationBar(tonalElevation = 0.dp) {
-                                Destination.entries.forEach { page ->
+                            if (!expanded && !settings && !transferOpen) NavigationBar(
+                                modifier = Modifier.undertoneGlass(28), containerColor = Color.Transparent,
+                                tonalElevation = 0.dp, windowInsets = WindowInsets(0, 0, 0, 0)
+                            ) {
+                                dockDestinations.forEach { page ->
                                     NavigationBarItem(destination == page, { select(page) },
                                         icon = { DestinationIcon(page) }, label = { Text(page.label, maxLines = 1) },
                                         colors = NavigationBarItemDefaults.colors(
@@ -180,6 +188,7 @@ internal enum class Destination(val label: String) {
                                 Destination.Playlists -> PlaylistsScreen(allTracks, model, openedPlaylist, { openedPlaylist = it }, ::openTransfer,
                                     ::searchTitle, { options = it }, content)
                                 Destination.Search -> SearchScreen(query, { query = it }, model, tracks, { options = it }, content)
+                                Destination.Listening -> ListeningScreen(model, content)
                                 Destination.Downloads -> DownloadsScreen(model, { picker.launch(arrayOf("audio/*")) }, { title ->
                                     searchTitle(title)
                                     model.search(title)
@@ -209,6 +218,7 @@ internal enum class Destination(val label: String) {
         Destination.Library -> PlayerGlyph(Glyph.Library)
         Destination.Playlists -> Icon(Icons.AutoMirrored.Filled.List, null)
         Destination.Downloads -> PlayerGlyph(Glyph.Download)
+        Destination.Listening -> Icon(Icons.AutoMirrored.Filled.List, null)
     }
 }
 

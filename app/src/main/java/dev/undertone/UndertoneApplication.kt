@@ -16,6 +16,7 @@ import kotlinx.coroutines.SupervisorJob
 
 class UndertoneApplication : Application() {
     val settings by lazy { Settings(this) }
+    internal val listeningHistory by lazy { dev.undertone.data.ListeningHistory(this) }
     val library by lazy {
         Library(this, Room.databaseBuilder(this, LibraryDatabase::class.java, "undertone.db")
             .addMigrations(LibraryDatabase.migration1To2).build().library())

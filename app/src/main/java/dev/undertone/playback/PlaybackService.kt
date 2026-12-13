@@ -3,6 +3,7 @@ package dev.undertone.playback
 import android.app.PendingIntent
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.AudioAttributes
@@ -17,6 +18,7 @@ import androidx.media3.session.MediaSessionService
 import dev.undertone.MainActivity
 import dev.undertone.UndertoneApplication
 import dev.undertone.data.Track
+import dev.undertone.data.ListeningTrack
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -39,6 +41,11 @@ class PlaybackService : MediaSessionService() {
     private var serializedQueue = "[]"
     private var stoppingForTaskRemoval = false
     private var released = false
+    private val history get() = (application as UndertoneApplication).listeningHistory
+    private var historyEnabled = false
+    private var listeningTrack: ListeningTrack? = null
+    private var listeningSince = 0L
+    private var countedPlay = false
 
     override fun onCreate() {
         super.onCreate()
@@ -51,15 +58,39 @@ class PlaybackService : MediaSessionService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         session = MediaSession.Builder(this, player).setSessionActivity(intent).build()
+        historyEnabled = settings.listeningHistory
+        scope.launch {
+            (application as UndertoneApplication).settings.state.collect { value ->
+                if (historyEnabled == value.listeningHistory) return@collect
+                flushListening()
+                historyEnabled = value.listeningHistory
+                countedPlay = false
+                updateListening()
+            }
+        }
         player.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                val changedTrack = events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION)
+                if (changedTrack || events.contains(Player.EVENT_IS_PLAYING_CHANGED)) {
+                    flushListening()
+                    if (changedTrack) countedPlay = false
+                    updateListening()
+                }
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 positionSampler?.cancel()
                 if (isPlaying) logCurrent()
                 persist()
                 if (isPlaying) positionSampler = scope.launch {
+                    var ticks = 0
                     while (isActive) {
                         delay(4_000)
                         persist()
+                        if (++ticks % 4 == 0) {
+                            flushListening()
+                            updateListening()
+                        }
                     }
                 }
             }
@@ -105,6 +136,21 @@ class PlaybackService : MediaSessionService() {
         }
     }
 
+    private fun updateListening() {
+        if (!historyEnabled || stoppingForTaskRemoval || released || !player.isPlaying) return
+        listeningTrack = player.currentMediaItem?.let(::ListeningTrack)
+        listeningSince = SystemClock.elapsedRealtime()
+    }
+
+    private fun flushListening() {
+        val track = listeningTrack ?: return
+        listeningTrack = null
+        val end = SystemClock.elapsedRealtime()
+        if (end <= listeningSince) return
+        history.record(track, System.currentTimeMillis(), listeningSince, end, newPlay = !countedPlay)
+        countedPlay = true
+    }
+
     private fun logCurrent() {
         val id = player.currentMediaItem?.mediaId ?: return
         scope.launch { library.markPlayed(id, System.currentTimeMillis()) }
@@ -136,6 +182,7 @@ class PlaybackService : MediaSessionService() {
             return
         }
         if (stoppingForTaskRemoval) return
+        flushListening()
         persist(flush = true)
         stoppingForTaskRemoval = true
         scope.cancel()
@@ -147,6 +194,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        flushListening()
         persist()
         releasePlayback()
         scope.cancel()

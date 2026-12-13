@@ -18,6 +18,8 @@ import dev.undertone.core.normalized
 import dev.undertone.data.Preferences
 import dev.undertone.data.Track
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 
 private enum class Group(val label: String) {
@@ -51,14 +53,17 @@ private data class LibraryList(val tracks: List<Track> = emptyList(), val groups
     val result by produceState(LibraryList(), tracks, prefs.sort, mode, group, query) {
         value = withContext(Dispatchers.Default) {
             val search = normalized(query)
+            val calculation = currentCoroutineContext()
             val filtered = tracks.filter { track ->
+                calculation.ensureActive()
                 (mode != Group.Favorites || track.favorite) &&
                     (search.isBlank() || listOf(track.title, track.artist, track.album, track.folder, track.language)
                         .any { search in normalized(it) })
             }
             val sorted = when (prefs.sort) {
-                "Title" -> filtered.sortedBy { it.title.lowercase() }
-                "Artist" -> filtered.sortedWith(compareBy({ it.artist.lowercase() }, { it.title.lowercase() }))
+                "Title" -> filtered.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Track::title))
+                "Artist" -> filtered.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Track::artist)
+                    .thenBy(String.CASE_INSENSITIVE_ORDER, Track::title))
                 "Recently played" -> filtered.sortedByDescending(Track::playedAt)
                 else -> filtered
             }
