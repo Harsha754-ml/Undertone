@@ -1,12 +1,22 @@
 # V3 verification report
 
+## Local yt-dlp import
+
+- Added an embedded Python 3.12 runtime and pinned yt-dlp 2026.10.26 plus yt-dlp-ejs 0.9.0. YouTube video links are inspected locally; the user sees the title, creator, and audio-only formats reported by yt-dlp, chooses a specific format or best available audio, then explicitly chooses **Download audio**.
+- Downloads use the existing persistent WorkManager queue, report bytes/total/speed from yt-dlp's progress hook, honor cancellation, and pass through Undertone's existing size, audio-container, Android decoder, and library checks. WebM/Opus signatures and extensions are now accepted. No FFmpeg conversion is included.
+- Live extractor smoke verification on 2026-12-06: metadata extraction succeeded for the existing Blender sample (`aqz-KE-bpKQ`), returning actual `m4a` and `webm` audio-only formats. The download hook fetched its audio-only stream (10,202,210 bytes); `ffprobe` identified one Opus audio stream and no video. No user media was downloaded.
+- Runtime coverage is limited: the APK bundles yt-dlp-ejs but no JavaScript runtime, so some videos requiring an external challenge runtime may not extract. This sample succeeded with host JavaScript runtimes removed from PATH. No video downloads, format conversion, playlist extraction, or independent extractor updates were implemented in this local audio scope.
+- Local verification on 2026-12-13: `:app:testDebugUnitTest`, `:app:lintDebug`, and `:app:assembleDebug` succeeded. The suite contains 35 JVM tests with 0 failures/errors; lint reports 0 errors and 24 warnings. Python source syntax compilation also passed. The debug APK is `app/build/outputs/apk/debug/app-debug.apk` (61,732,242 bytes, version 0.3.1/code 4).
+- The current APK passed `apksigner verify` and 16 KiB `zipalign` verification. It is signed with the Android debug key; this is not a release-signed APK.
+- Device installation was not performed: `adb devices -l` found no attached device/emulator. Device-side UI, Chaquopy invocation, and Android `MediaExtractor` validation remain to be exercised on a phone.
+- The embedded CPython 3.12 build targets arm64-v8a and x86_64. The release and debug workflows use JDK 21 and Python 3.12; generated app bytecode stays Java 17 compatible.
+
 ## Optional link import fallback
 
 - Added deterministic tests for Cobalt tunnel/redirect parsing, unsafe URLs, picker/local-processing responses and structured rate-limit errors, plus estimated transfer progress and authorization-header stripping on cross-host redirects.
-- Current verification: `:app:testDebugUnitTest`, `:app:lintDebug` and `:app:assembleDebug` succeeded; 31 JVM tests passed with 0 failures/errors, and lint reported 0 errors and 23 warnings. The debug APK was built but not installed because no Android device/emulator was connected.
+- Historical verification at the Cobalt implementation stage: 31 JVM tests passed with 0 failures/errors and lint reported 0 errors and 23 warnings. The later aggregate run is summarized in the Local yt-dlp section above.
 - The configured instance must be HTTPS, enabled, and covered by a separately saved user-consent setting. The app does not contact a hardcoded public service.
 - Live Cobalt import/download, authentication, rate limits, platform coverage, and expiry behavior require a user-authorized instance and were not exercised in this verification run.
-- The yt-dlp Android runtime, video output, picker selection, local FFmpeg processing, format discovery, and independent extractor updater are not implemented. The wrapper reviewed for Android currently declares GPL-3.0 and bundles Python/native components; compatibility, packaging, licensing, and the app's distribution license need review before adding it. [Wrapper license and setup](https://github.com/yausername/youtubedl-android)
 
 ## Build checks
 

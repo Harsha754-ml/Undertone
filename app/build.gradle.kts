@@ -4,6 +4,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
     id("androidx.room")
+    id("com.chaquo.python")
 }
 
 android {
@@ -15,6 +16,7 @@ android {
         targetSdk = 36
         versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 4
         versionName = providers.gradleProperty("releaseVersionName").orNull ?: "0.3.1"
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {
         create("releaseKey") {
@@ -31,7 +33,20 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 }
-kotlin { jvmToolchain(17) }
+
+chaquopy {
+    defaultConfig {
+        version = "3.12"
+        pip {
+            install("yt-dlp==2026.10.26")
+            install("yt-dlp-ejs==0.9.0")
+        }
+    }
+}
+kotlin {
+    jvmToolchain(21)
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
+}
 room { schemaDirectory("$projectDir/schemas") }
 
 // The native surface is isolated behind an opt-in debug build until it passes parity testing.

@@ -11,6 +11,7 @@ internal fun audioContainer(header: ByteArray, count: Int): String? {
         (has(0, "RIFF") || has(0, "RF64")) && has(8, "WAVE") -> "audio/wav"
         has(0, "fLaC") -> "audio/flac"
         has(0, "OggS") -> "audio/ogg"
+        header.copyOfRange(0, 4).contentEquals(byteArrayOf(0x1a, 0x45, 0xdf.toByte(), 0xa3.toByte())) -> "audio/webm"
         has(4, "ftyp") -> "audio/mp4"
         has(0, "ID3") || (first == 255 && second and 224 == 224 && second and 6 != 0) -> "audio/mpeg"
         first == 255 && second and 246 == 240 -> "audio/aac"

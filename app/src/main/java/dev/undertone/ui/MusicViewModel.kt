@@ -92,7 +92,7 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     internal val shortcut = mutableShortcut.asStateFlow()
     private val mutableSharedLink = MutableStateFlow<String?>(null)
     internal val sharedLink = mutableSharedLink.asStateFlow()
-    private val linkInspector by lazy { LinkInspector(app.http) }
+    private val linkInspector by lazy { LinkInspector(app.http, localYtDlp = app.localYtDlp) }
 
     init {
         future.addListener({
@@ -312,6 +312,11 @@ class MusicViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     internal suspend fun inspectLink(link: DownloadLink) = linkInspector.inspect(link)
+
+    internal fun downloadYtDlp(link: DownloadLink.YouTube, info: dev.undertone.download.YtDlpInfo, formatId: String) = launchAction {
+        app.downloads.enqueueYtDlp(link.url.toString(), info, formatId)
+        notify("Added to Downloads")
+    }
 
     internal suspend fun inspectCobalt(link: DownloadLink): dev.undertone.download.LinkReview = withContext(Dispatchers.IO) {
         val source = when (link) {

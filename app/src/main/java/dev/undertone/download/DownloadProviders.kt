@@ -70,3 +70,4 @@ internal class DownloadProviders(http: Http) {
 }
 
 internal const val COBALT = "cobalt"
+internal const val YTDLP = "yt-dlp"

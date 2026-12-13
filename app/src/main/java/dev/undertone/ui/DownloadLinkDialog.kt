@@ -32,6 +32,8 @@ import kotlinx.coroutines.launch
     val prefs by model.settings.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var cobaltLoading by remember(link) { mutableStateOf(false) }
+    var selectedYtFormat by remember(link, attempt) { mutableStateOf("best") }
+    var ytFormatMenuExpanded by remember(link, attempt) { mutableStateOf(false) }
     var review by remember(link, attempt) { mutableStateOf<LinkReview?>(null) }
     val pending = review
     LaunchedEffect(link, attempt) {
@@ -51,7 +53,7 @@ import kotlinx.coroutines.launch
                 }
                 val result = model.inspectLink(link)
                 review = result
-                Log.d(DIAGNOSTICS, "review=${result.javaClass.simpleName} queue=${result is LinkReview.Ready}")
+                Log.d(DIAGNOSTICS, "review=${result.javaClass.simpleName} queue=${result is LinkReview.Ready || result is LinkReview.YtDlpReady}")
             }
         }
     }
@@ -78,7 +80,7 @@ import kotlinx.coroutines.launch
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     LinkReview.LoadingMetadata -> {
-                        Detail("YouTube link recognized. Looking up public video details…")
+                        Detail("YouTube link recognized. yt-dlp is checking available audio formats on this device…")
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                     is LinkReview.Ready -> {
@@ -98,6 +100,37 @@ import kotlinx.coroutines.launch
                         Detail("YouTube provides a video listing. Downloading its audio requires a separately authorized audio source.")
                         TextButton(onClick = { search(pending.metadata.title) }) { Text("Search authorized sources") }
                     }
+                    is LinkReview.YtDlpReady -> {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Cover(pending.info.artwork, Modifier.size(48.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(pending.info.recording.title, style = MaterialTheme.typography.titleMedium)
+                                if (pending.info.recording.artist.isNotBlank()) Detail(pending.info.recording.artist)
+                            }
+                        }
+                        Detail("Choose an audio stream")
+                        val selectedFormat = pending.info.formats.firstOrNull { it.formatId == selectedYtFormat }
+                        OutlinedButton(onClick = { ytFormatMenuExpanded = true }, modifier = Modifier.fillMaxWidth()) {
+                            Text(selectedFormat?.displayName() ?: "Best available audio · original format")
+                        }
+                        DropdownMenu(
+                            expanded = ytFormatMenuExpanded,
+                            onDismissRequest = { ytFormatMenuExpanded = false },
+                            modifier = Modifier.heightIn(max = 320.dp)
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Best available audio · original format") },
+                                onClick = { selectedYtFormat = "best"; ytFormatMenuExpanded = false }
+                            )
+                            pending.info.formats.forEach { format ->
+                                DropdownMenuItem(
+                                    text = { Text(format.displayName(), maxLines = 1) },
+                                    onClick = { selectedYtFormat = format.formatId; ytFormatMenuExpanded = false }
+                                )
+                            }
+                        }
+                        Detail("Downloaded on this device as the original audio stream, without re-encoding. Only save media you own or are authorized to download.")
+                    }
                     is LinkReview.CobaltReady -> {
                         SectionHeading(pending.media.filename)
                         Detail("Audio extraction is ready through your configured Cobalt instance. File size is reported during transfer.")
@@ -116,7 +149,6 @@ import kotlinx.coroutines.launch
                 }
                 when (link) {
                     is DownloadLink.YouTube -> {
-                        if (pending is LinkReview.Failed) Detail("To download audio, use a direct link from an authorized source.")
                         TextButton(onClick = { open(link.url.toString()) }) { Text("Open on YouTube") }
                         if (link.playlist != null) TextButton(onClick = transfer) { Text("Import playlist file") }
                     }
@@ -153,6 +185,10 @@ import kotlinx.coroutines.launch
                     model.direct(link, ready.name)
                     close()
                 }) { Text("Queue download") }
+                pending is LinkReview.YtDlpReady && link is DownloadLink.YouTube -> Button(onClick = {
+                    model.downloadYtDlp(link, pending.info, selectedYtFormat)
+                    close()
+                }) { Text("Download audio") }
                 pending is LinkReview.CobaltReady -> Button(onClick = {
                     model.downloadCobalt(link, pending.media)
                     close()

@@ -20,14 +20,20 @@ Download stages live in the private cache. Known-length downloads check storage 
 
 Only validated files proceed to library storage. Byte-identical audio reuses the existing copy and reports that outcome. Distinct files can coexist even when they share a recording identifier. Audio is preserved in the format supplied by the source. Screen progress shows bytes, speed and an estimated time when enough data is available.
 
-## Engine research
+## On-device yt-dlp
+
+YouTube single-video links are inspected by the pinned yt-dlp Python package in an embedded Python 3.12 runtime. No URL is sent to a media-conversion service. The review displays audio-only formats actually reported by the extractor and lets the user choose one, or choose the best available audio stream. The selected format ID is persisted with the WorkManager job and re-used on retry; yt-dlp preserves the source encoding. It reports downloaded bytes, known or estimated total size, and transfer speed to the existing WorkManager row. Cancelling a job signals the extractor and its partial cache file is removed. The output then passes Undertone's normal audio-container, size, Android decoder, duration and library validation before it is published.
+
+The current package contains yt-dlp 2026.10.26 and yt-dlp-ejs 0.9.0. The build targets arm64-v8a and x86_64 because the embedded CPython 3.12 runtime is 64-bit. It does not bundle FFmpeg or a QuickJS/Deno/Node runtime, so it does not transcode or convert the source and some videos which require a JavaScript challenge runtime may fail. A public test video was successfully inspected and downloaded without a host JavaScript runtime, but that does not establish support for every current YouTube video. Playlist extraction, DRM, authentication-cookie importing and private-video access are not enabled. Use the feature only for media you own or are authorized to save.
+
+## Other engine research
 
 | Candidate | Decision |
 | --- | --- |
 | OkHttp | Existing dependency with control over HTTPS, cancellation, headers and error classification. |
 | Android HTTPS | Platform transport for compatible public-file fallback. Adds no native dependency. |
 | Android DownloadManager | Consider for separate OS-managed download workflows. WorkManager and the current transports allow Undertone to verify responses before publication. |
-| yt-dlp and youtubedl-android | Not bundled. The reviewed wrapper bundles Python and FFmpeg-related Android artifacts and is GPL-3.0. Its ABI, native page-size, app-size, update integrity and distribution obligations need a deliberate review before adding it to Undertone. |
+| yt-dlp and youtubedl-android | Undertone embeds yt-dlp through Chaquopy. The older youtubedl-android wrapper was not used because its bundled Python 3.8 runtime cannot run current yt-dlp. No FFmpeg or wrapper binaries are bundled. |
 | Cobalt API | Optional, explicit-consent adapter for a user-configured instance; requires no additional Android library. |
 | Seal | Reviewed as an Android reference built around the same extraction family. Its code is GPLv3. |
 | FFmpeg and FFprobe | Candidates for the later editing and deeper media-verification milestone. Platform inspection covers the current file checks without adding native binaries. FFmpeg licensing depends on the build configuration. |

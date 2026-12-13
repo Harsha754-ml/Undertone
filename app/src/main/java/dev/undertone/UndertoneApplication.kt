@@ -24,6 +24,7 @@ class UndertoneApplication : Application() {
     val musicBrainz by lazy { MusicBrainz(http) }
     val search by lazy { CatalogSearch(http, musicBrainz) }
     val downloads by lazy { Downloads(this) }
+    internal val localYtDlp by lazy { dev.undertone.download.LocalYtDlp(this) }
     internal val imports by lazy {
         ImportQueue(contentResolver, library, CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()))
     }

@@ -242,7 +242,8 @@ class Library(private val context: Context, val dao: LibraryDao) {
                 durationMs = duration, size = contentSize.coerceAtLeast(0),
                 bitrate = tag(MediaMetadataRetriever.METADATA_KEY_BITRATE).toLongOrNull() ?: 0,
                 format = format,
-                artwork = artwork, sha256 = hash, language = hint.language, folder = mediaFolder(uri)
+                artwork = artwork.ifBlank { hint.artwork.takeIf { it.startsWith("https://") }.orEmpty() },
+                sha256 = hash, language = hint.language, folder = mediaFolder(uri)
             )
         } finally {
             metadata.release()
@@ -271,7 +272,7 @@ class Library(private val context: Context, val dao: LibraryDao) {
         val header = ByteArray(16)
         val count = file.inputStream().use { it.read(header) }
         return audioContainer(header, count)
-            ?: throw ServiceError("Choose a supported MP3, FLAC, M4A, AAC, WAV, Ogg or Opus file.")
+            ?: throw ServiceError("Choose a supported MP3, FLAC, M4A, AAC, WAV, Ogg, Opus or WebM audio file.")
     }
 }
 
@@ -309,6 +310,7 @@ private fun extensionFor(mime: String, filename: String, codec: String): String 
     mime.contains("wav") -> "wav"
     mime.contains("mp4") -> "m4a"
     mime.contains("aac") -> "aac"
+    mime.contains("webm") -> "webm"
     else -> filename.substringAfterLast('.', "").lowercase().takeIf {
         it in setOf("mp3", "flac", "m4a", "aac", "wav", "ogg", "opus")
     } ?: "audio"

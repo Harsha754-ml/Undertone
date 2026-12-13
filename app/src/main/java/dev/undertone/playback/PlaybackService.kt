@@ -2,6 +2,7 @@ package dev.undertone.playback
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.core.content.edit
 import androidx.media3.common.AudioAttributes
@@ -162,6 +163,8 @@ class PlaybackService : MediaSessionService() {
 
 internal fun Track.toMediaItem(): MediaItem = MediaItem.Builder().setMediaId(id).setUri(uri)
     .setMediaMetadata(MediaMetadata.Builder().setTitle(title).setArtist(artist).setAlbumTitle(album)
-        .setArtworkUri(artwork.takeIf(String::isNotBlank)?.let { android.net.Uri.fromFile(java.io.File(it)) })
+        .setArtworkUri(artwork.takeIf(String::isNotBlank)?.let {
+            if (it.startsWith("https://")) Uri.parse(it) else Uri.fromFile(java.io.File(it))
+        })
         .build())
     .build()

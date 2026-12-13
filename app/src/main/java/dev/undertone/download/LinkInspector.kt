@@ -5,7 +5,6 @@ import dev.undertone.data.audioContainer
 import dev.undertone.network.Http
 import dev.undertone.network.ServiceError
 import dev.undertone.network.httpsUrl
-import dev.undertone.network.text
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
@@ -25,29 +24,29 @@ internal sealed interface LinkReview {
     data object LoadingMetadata : LinkReview
     data class Ready(val name: String, val format: String, val bytes: Long?) : LinkReview
     data class Listing(val metadata: LinkMetadata) : LinkReview
+    data class YtDlpReady(val info: YtDlpInfo) : LinkReview
     data class CobaltReady(val media: CobaltMedia) : LinkReview
     data class Unavailable(val message: String) : LinkReview
     data class Failed(val message: String, val retry: Boolean) : LinkReview
 }
 
-internal class LinkInspector(private val http: Http, private val engine: TransferEngine = OkHttpTransfer(http.client)) {
+internal class LinkInspector(
+    private val http: Http,
+    private val engine: TransferEngine = OkHttpTransfer(http.client),
+    private val localYtDlp: LocalYtDlp? = null
+) {
     suspend fun inspect(link: DownloadLink): LinkReview = withContext(Dispatchers.IO) {
         try {
             when (link) {
                 is DownloadLink.Direct -> probe(link.url)
                 is DownloadLink.YouTube -> {
-                    val video = link.video ?: return@withContext LinkReview.Unavailable(
+                    if (link.video == null) return@withContext LinkReview.Unavailable(
                         "YouTube playlists open on YouTube. Import an exported playlist file to match tracks with your library."
                     )
-                    val watch = HttpUrl.Builder().scheme("https").host("www.youtube.com").addPathSegment("watch")
-                        .addQueryParameter("v", video).build()
-                    val endpoint = HttpUrl.Builder().scheme("https").host("www.youtube.com").addPathSegment("oembed")
-                        .addQueryParameter("url", watch.toString()).addQueryParameter("format", "json").build()
-                    val json = http.json(Request.Builder().url(endpoint).build())
-                    val title = json.text("title").take(240)
-                    if (title.isBlank()) LinkReview.Failed("YouTube did not return public video details. Try again or open the link.", true)
-                    else LinkReview.Listing(LinkMetadata(title, json.text("author_name").take(200),
-                        json.text("thumbnail_url").takeIf { httpsUrl(it) != null }.orEmpty()))
+                    val extractor = localYtDlp ?: return@withContext LinkReview.Unavailable(
+                        "On-device yt-dlp is not available in this build."
+                    )
+                    LinkReview.YtDlpReady(extractor.inspect(link.url.toString()))
                 }
                 is DownloadLink.External -> LinkReview.Unavailable(
                     "${link.platform} share links open the provider. Use an authorized audio file link or import a playlist export."
@@ -64,8 +63,7 @@ internal class LinkInspector(private val http: Http, private val engine: Transfe
                 is SSLException -> LinkReview.Failed("The source’s secure connection could not be verified.", false)
                 is TransferFailure -> if (e.retry) LinkReview.Failed(e.message.orEmpty(), true) else LinkReview.Unavailable(e.message.orEmpty())
                 is ServiceError -> LinkReview.Failed(
-                    if (link is DownloadLink.YouTube) "YouTube did not return public video details. The video may be unavailable or embedding may be restricted." else e.message.orEmpty(),
-                    true
+                    e.message.orEmpty().ifBlank { "The source could not be processed." }, e.retry
                 )
                 is IOException -> LinkReview.Failed("The connection ended before the link could be checked. Retry.", true)
                 else -> LinkReview.Failed("The source returned details that Undertone could not read.", true)
@@ -136,6 +134,6 @@ internal class LinkInspector(private val http: Http, private val engine: Transfe
         val redirects = setOf(301, 302, 303, 307, 308)
         val partialRange = Regex("bytes 0-[0-9]+/([0-9]+)")
         val audioNames = mapOf("audio/wav" to "WAV", "audio/flac" to "FLAC", "audio/ogg" to "Ogg",
-            "audio/mp4" to "MP4 audio candidate", "audio/mpeg" to "MP3", "audio/aac" to "AAC")
+            "audio/mp4" to "MP4 audio candidate", "audio/mpeg" to "MP3", "audio/aac" to "AAC", "audio/webm" to "WebM")
     }
 }

@@ -114,6 +114,11 @@ class Downloads(private val app: UndertoneApplication) {
         return enqueue(SourceResult(Recording(title), COBALT, source), Recording(title))
     }
 
+    internal fun enqueueYtDlp(source: String, info: YtDlpInfo, formatId: String): UUID {
+        require(formatId == "best" || formatId in info.formats.map(YtDlpFormat::formatId))
+        return enqueue(SourceResult(info.recording, YTDLP, source), info.recording, formatId)
+    }
+
     suspend fun checkCobalt(): String = cobalt.check(app.settings.state.value)
 
     suspend fun cancel(id: UUID) = withContext(Dispatchers.IO) {
@@ -122,7 +127,6 @@ class Downloads(private val app: UndertoneApplication) {
             runCatching { cancellationMarker(app, id).createNewFile() }
         }
         manager.cancelWorkById(id)
-        DownloadStage(directory, id.toString()).clear()
     }
 
     fun retry(id: UUID) {
@@ -160,18 +164,26 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                     inputData.getString("format").orEmpty()
                 )
                 val recording = inputData.getString("recording")?.let(::decodeRecording) ?: Recording("")
-                val provider = app.downloads.providers.resolve(selection.source)
-                Log.d("UndertoneDownload", "provider=${provider.name} attempt=${runAttemptCount + 1} transport=OkHttp")
-                val request = provider.request(selection, prefs)
-                try {
-                    app.downloads.transfer.download(request, provider.authenticated, stage, ::report,
-                        allowResolvedMedia = provider.trustedResolution)
-                } catch (e: TransferFailure) {
-                    if (!provider.refreshesLinks || e.status !in setOf(403, 404, 410)) throw e
-                    val refreshed = provider.request(selection, prefs)
-                    if (refreshed.url == request.url) throw e
-                    app.downloads.transfer.download(refreshed, provider.authenticated, stage, ::report,
-                        allowResolvedMedia = provider.trustedResolution)
+                if (selection.source == YTDLP) {
+                    Log.d("UndertoneDownload", "provider=yt-dlp attempt=${runAttemptCount + 1} runtime=local-python")
+                    app.localYtDlp.download(selection.resource, stage.file, cancelled, selection.format.ifBlank { "best" }) { bytes, total, speed ->
+                        setProgress(workDataOf("percentage" to if (total > 0) (bytes * 100 / total).toInt().coerceIn(0, 99) else -1,
+                            "bytes" to bytes, "total" to total, "speed" to speed, "engine" to "yt-dlp"))
+                    }
+                } else {
+                    val provider = app.downloads.providers.resolve(selection.source)
+                    Log.d("UndertoneDownload", "provider=${provider.name} attempt=${runAttemptCount + 1} transport=OkHttp")
+                    val request = provider.request(selection, prefs)
+                    try {
+                        app.downloads.transfer.download(request, provider.authenticated, stage, ::report,
+                            allowResolvedMedia = provider.trustedResolution)
+                    } catch (e: TransferFailure) {
+                        if (!provider.refreshesLinks || e.status !in setOf(403, 404, 410)) throw e
+                        val refreshed = provider.request(selection, prefs)
+                        if (refreshed.url == request.url) throw e
+                        app.downloads.transfer.download(refreshed, provider.authenticated, stage, ::report,
+                            allowResolvedMedia = provider.trustedResolution)
+                    }
                 }
                 if (cancelled.exists()) return@runSlot failure("Cancelled")
                 setProgress(workDataOf("percentage" to 99, "validating" to true))
@@ -215,6 +227,7 @@ class DownloadWorker(context: Context, params: WorkerParameters) : CoroutineWork
                 })
             } finally {
                 if (!retainPartial || cancelled.exists()) stage.clear()
+                cancelled.delete()
             }
         }
     }
