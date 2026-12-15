@@ -86,14 +86,17 @@ internal class LocalYtDlp(context: Context) {
         report: suspend (bytes: Long, total: Long, speed: Long) -> Unit
     ) = withContext(Dispatchers.IO) {
         val progressFile = File(destination.parentFile, "${destination.name}.progress")
+        val extractorCancelFile = File(destination.parentFile, "${destination.name}.extractor-cancel")
         progressFile.delete()
+        extractorCancelFile.delete()
         // Keep the Python call alive long enough for its progress hook to observe cancellation.
         val extraction = CoroutineScope(SupervisorJob() + Dispatchers.IO).async {
-            JSONObject(call("download", url, destination.absolutePath, progressFile.absolutePath, cancelFile.absolutePath, formatId))
+            JSONObject(call("download", url, destination.absolutePath, progressFile.absolutePath, extractorCancelFile.absolutePath, formatId))
         }
         try {
             while (!extraction.isCompleted) {
                 currentCoroutineContext().ensureActive()
+                if (cancelFile.exists()) extractorCancelFile.createNewFile()
                 val progress = runCatching { JSONObject(progressFile.readText()) }.getOrNull()
                 if (progress != null) {
                     report(progress.optLong("bytes").coerceAtLeast(0), progress.optLong("total").coerceAtLeast(0),
@@ -105,16 +108,16 @@ internal class LocalYtDlp(context: Context) {
             if (!result.optBoolean("ok")) throw ServiceError(result.optString("message").ifBlank { GENERIC_ERROR }, result.optBoolean("retry"))
             report(destination.length(), destination.length(), 0)
         } catch (cancelled: CancellationException) {
-            runCatching { cancelFile.createNewFile() }
+            runCatching { extractorCancelFile.createNewFile() }
             withContext(NonCancellable) { runCatching { extraction.await() } }
             throw cancelled
         } finally {
             if (!extraction.isCompleted) {
-                runCatching { cancelFile.createNewFile() }
+                runCatching { extractorCancelFile.createNewFile() }
                 withContext(NonCancellable) { runCatching { extraction.await() } }
             }
             progressFile.delete()
-            cancelFile.delete()
+            extractorCancelFile.delete()
         }
     }
 

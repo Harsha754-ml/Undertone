@@ -3,6 +3,10 @@ package dev.undertone
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
+import android.animation.ValueAnimator
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,8 +27,28 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         splash.setOnExitAnimationListener { screen ->
-            if (android.animation.ValueAnimator.areAnimatorsEnabled()) {
-                screen.view.animate().alpha(0f).setDuration(150).withEndAction(screen::remove).start()
+            if (ValueAnimator.areAnimatorsEnabled() && model.settings.value.motion) {
+                val icon = screen.iconView
+                val density = resources.displayMetrics.density
+                val statusBar = androidx.core.view.ViewCompat.getRootWindowInsets(screen.view)
+                    ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars())?.top ?: 0
+                val targetX = 16f * density
+                val targetY = statusBar + 8f * density
+                val position = IntArray(2)
+                icon.getLocationOnScreen(position)
+                val scale = (40f * density / icon.width.coerceAtLeast(1)).coerceAtMost(1f)
+                val background = screen.view.background
+                ValueAnimator.ofInt(255, 0).apply {
+                    duration = 320
+                    addUpdateListener { background?.alpha = it.animatedValue as Int }
+                    start()
+                }
+                icon.animate().translationX(targetX - position[0] - (icon.width * (1 - scale) / 2f))
+                    .translationY(targetY - position[1] - (icon.height * (1 - scale) / 2f))
+                    .scaleX(scale).scaleY(scale).setDuration(320).setInterpolator(DecelerateInterpolator())
+                    .setListener(object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) = screen.remove()
+                    }).start()
             } else screen.remove()
         }
         if (savedInstanceState == null) handleIntent(intent)

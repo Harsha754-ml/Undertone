@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import threading
 from pathlib import Path
 
 from yt_dlp import YoutubeDL
@@ -14,6 +15,12 @@ ALLOWED_AUDIO_EXTENSIONS = {"m4a", "mp3", "aac", "flac", "ogg", "opus", "wav", "
 
 def _friendly_error(error):
     message = str(error).lower()
+    if "512 mb limit" in message or "max-filesize" in message:
+        return "This audio exceeds the 512 MB track limit."
+    if "no space left" in message:
+        return "Free up storage and retry the download."
+    if "cancelled" in message:
+        return "Download cancelled."
     if "private" in message or "unavailable" in message or "not available" in message:
         return "This video is private or unavailable."
     if "age" in message:
@@ -38,6 +45,8 @@ def _options():
         "socket_timeout": 20,
         "retries": 2,
         "fragment_retries": 2,
+        "concurrent_fragment_downloads": 4,
+        "max_filesize": MAX_AUDIO_BYTES,
         "nocheckcertificate": False,
         "ignoreerrors": False,
         "remote_components": set(),
@@ -85,11 +94,13 @@ def download(url, output_path, progress_path, cancel_path, format_id="best"):
     output = Path(output_path)
     progress = Path(progress_path)
     cancelled = Path(cancel_path)
+    progress_lock = threading.Lock()
 
     def write_progress(value):
         temporary = progress.with_suffix(progress.suffix + ".tmp")
-        temporary.write_text(json.dumps(value), encoding="utf-8")
-        os.replace(temporary, progress)
+        with progress_lock:
+            temporary.write_text(json.dumps(value), encoding="utf-8")
+            os.replace(temporary, progress)
 
     def check_cancelled():
         if cancelled.exists():

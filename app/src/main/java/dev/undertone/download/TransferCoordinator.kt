@@ -48,6 +48,11 @@ internal class DownloadStage(directory: File, name: String) {
 
     fun clear() {
         file.delete()
+        File(file.parentFile, "${file.name}.part").delete()
+        File(file.parentFile, "${file.name}.ytdl").delete()
+        File(file.parentFile, "${file.name}.progress").delete()
+        File(file.parentFile, "${file.name}.progress.tmp").delete()
+        File(file.parentFile, "${file.name}.extractor-cancel").delete()
         index.delete()
         replacement.delete()
     }

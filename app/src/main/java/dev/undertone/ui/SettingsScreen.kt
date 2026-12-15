@@ -29,9 +29,21 @@ private enum class SettingsGroup(val label: String) {
     Sources("Sources"), Privacy("Privacy"), Updates("Updates"), About("About")
 }
 
+private val settingsKeywords = mapOf(
+    SettingsGroup.Appearance to "theme accent artwork animation motion glass",
+    SettingsGroup.Playback to "playback queue resume stop close recent apps",
+    SettingsGroup.Library to "library layout start sort track folder visibility",
+    SettingsGroup.Downloads to "download wifi network organize folders",
+    SettingsGroup.Sources to "cobalt jamendo server username password provider",
+    SettingsGroup.Privacy to "privacy listening history record clear stats wrap",
+    SettingsGroup.Updates to "software update version",
+    SettingsGroup.About to "sponsor contributing repository developer"
+)
+
 @Composable internal fun SettingsScreen(prefs: Preferences, tracks: List<Track>, model: MusicViewModel, modifier: Modifier) {
     var draft by remember(prefs) { mutableStateOf(prefs) }
     var group by rememberSaveable { mutableStateOf(SettingsGroup.Appearance) }
+    var search by rememberSaveable { mutableStateOf("") }
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     val folders = remember(tracks, prefs.hiddenFolders) {
         (tracks.asSequence().map(Track::folder).toSet() + prefs.hiddenFolders).sorted()
@@ -42,10 +54,31 @@ private enum class SettingsGroup(val label: String) {
             .onFailure { model.notify("No app can open this link.") }
     }
     Column(modifier) {
+        OutlinedTextField(search, { value ->
+            search = value
+            val term = value.trim()
+            if (term.isNotEmpty()) {
+                SettingsGroup.entries.firstOrNull {
+                    it.label.contains(term, ignoreCase = true) ||
+                        settingsKeywords[it].orEmpty().contains(term, ignoreCase = true)
+                }?.let { group = it }
+            }
+        }, modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            label = { Text("Search settings") }, singleLine = true)
+        val filteredGroups = remember(search) {
+            val term = search.trim()
+            SettingsGroup.entries.filter {
+                term.isEmpty() || it.label.contains(term, ignoreCase = true) ||
+                    settingsKeywords[it].orEmpty().contains(term, ignoreCase = true)
+            }
+        }
         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(SettingsGroup.entries, key = { it.name }) { section ->
+            items(filteredGroups, key = { it.name }) { section ->
                 FilterChip(group == section, { group = section }, { Text(section.label) })
             }
+        }
+        if (filteredGroups.isEmpty()) {
+            Detail("No settings match your search.")
         }
         key(group) {
             LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp),

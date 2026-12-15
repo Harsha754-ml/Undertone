@@ -14,6 +14,15 @@ class TransferCoordinatorTest {
     @get:Rule val files = TemporaryFolder()
     private val request = Request.Builder().url("https://media.example.test/selected.flac").build()
 
+    @Test fun clearingStageRemovesYtDlpTemporaryFiles() {
+        val stage = stage()
+        val filesToRemove = listOf(stage.file) + listOf("part", "ytdl", "progress", "progress.tmp", "extractor-cancel")
+            .map { suffix -> java.io.File(stage.file.parentFile, "${stage.file.name}.$suffix") }
+        filesToRemove.forEach { it.writeText("partial") }
+        stage.clear()
+        assertTrue(filesToRemove.none(java.io.File::exists))
+    }
+
     @Test fun resumesTheSameBytesOnTheFallbackTransport() = runBlocking {
         val stage = stage()
         val primary = Fixture("OkHttp") {

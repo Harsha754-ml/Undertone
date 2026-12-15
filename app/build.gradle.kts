@@ -14,8 +14,8 @@ android {
         applicationId = "dev.undertone"
         minSdk = 26
         targetSdk = 36
-        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 4
-        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "0.3.1"
+        versionCode = providers.gradleProperty("releaseVersionCode").orNull?.toInt() ?: 5
+        versionName = providers.gradleProperty("releaseVersionName").orNull ?: "0.4.0"
         ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
     }
     signingConfigs {

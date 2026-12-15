@@ -3,7 +3,7 @@ package dev.undertone.ui
 import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -37,6 +38,9 @@ import dev.undertone.R
 import dev.undertone.data.Track
 import dev.undertone.navigation.AppShortcut
 import dev.undertone.transfer.TransferViewModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 internal enum class Destination(val label: String) {
     Home("Home"), Library("Library"), Playlists("Playlists"), Search("Search"), Downloads("Downloads"), Listening("Listening")
@@ -48,18 +52,25 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
 @Composable internal fun MusicApp(model: MusicViewModel, transfer: TransferViewModel) {
     val prefs by model.settings.collectAsStateWithLifecycle()
     val allTracks by model.tracks.collectAsStateWithLifecycle()
-    val tracks = remember(allTracks, prefs.hiddenFolders) { allTracks.filterNot { it.folder in prefs.hiddenFolders } }
+    val tracks by produceState(emptyList<Track>(), allTracks, prefs.hiddenFolders) {
+        value = withContext(Dispatchers.Default) {
+            allTracks.filterNot { it.folder in prefs.hiddenFolders }
+        }
+    }
     val playback by model.playback.collectAsStateWithLifecycle()
     val notice by model.notice.collectAsStateWithLifecycle()
     val shortcut by model.shortcut.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     var destination by rememberSaveable { mutableStateOf(Destination.entries.firstOrNull { it.label == prefs.start } ?: Destination.Home) }
+    var previousDestination by rememberSaveable { mutableStateOf(Destination.Home) }
     var settings by rememberSaveable { mutableStateOf(false) }
     var nowPlaying by rememberSaveable { mutableStateOf(false) }
     var transferOpen by rememberSaveable { mutableStateOf(false) }
     var openedPlaylist by rememberSaveable { mutableStateOf<Long?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var options by remember { mutableStateOf<Track?>(null) }
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    var backEdge by remember { mutableIntStateOf(0) }
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { files ->
         if (files.isNotEmpty()) {
@@ -71,7 +82,10 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
         if (granted) model.scanDevice() else model.notify("Media access was denied. You can still import individual audio files.")
     }
     fun select(page: Destination) {
-        if (destination != page) model.stopPreview()
+        if (destination != page) {
+            model.stopPreview()
+            previousDestination = destination
+        }
         destination = page
         settings = false
         transferOpen = false
@@ -87,12 +101,27 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
         select(Destination.Search)
         query = title
     }
-    BackHandler(settings || transferOpen || openedPlaylist != null || destination != Destination.Home) {
-        when {
-            settings -> settings = false
-            transferOpen -> { transfer.reset(); transferOpen = false }
-            openedPlaylist != null -> openedPlaylist = null
-            else -> select(Destination.Home)
+    PredictiveBackHandler(!nowPlaying && options == null &&
+        (settings || transferOpen || openedPlaylist != null || destination != Destination.Home)) { events ->
+        try {
+            events.collect { event ->
+                backProgress = event.progress
+                backEdge = event.swipeEdge
+            }
+            when {
+                settings -> settings = false
+                transferOpen -> { transfer.reset(); transferOpen = false }
+                openedPlaylist != null -> openedPlaylist = null
+                else -> {
+                    val previous = previousDestination
+                    select(previous)
+                    previousDestination = Destination.Home
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } finally {
+            backProgress = 0f
         }
     }
     LaunchedEffect(shortcut) {
@@ -127,12 +156,18 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
                     containerColor = MaterialTheme.colorScheme.background,
                     topBar = {
                         TopAppBar(
-                            title = { Text(when {
+                            title = { Row(verticalAlignment = Alignment.CenterVertically) {
+                                if (!settings && !transferOpen && destination == Destination.Home) {
+                                    Icon(painterResource(R.drawable.ic_undertone_mark), null,
+                                        Modifier.size(40.dp), tint = MaterialTheme.colorScheme.primary)
+                                    Spacer(Modifier.width(8.dp))
+                                }
+                                Text(when {
                                 settings -> "Settings"
                                 transferOpen -> "Transfer playlist"
                                 destination == Destination.Home -> stringResource(R.string.app_name)
                                 else -> destination.label
-                            }, fontWeight = FontWeight.SemiBold) },
+                            }, fontWeight = FontWeight.SemiBold) } },
                             navigationIcon = {
                                 if (settings || transferOpen) IconButton(onClick = {
                                     if (settings) settings = false else { transfer.reset(); transferOpen = false }
@@ -174,6 +209,31 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
                 ) { insets ->
                     Box(Modifier.fillMaxSize().padding(insets), contentAlignment = Alignment.TopCenter) {
                         val content = Modifier.widthIn(max = 920.dp).fillMaxSize()
+                        if (backProgress > 0f) {
+                            val priorDestination = if (settings || transferOpen || openedPlaylist != null) destination else previousDestination
+                            Box(content.background(MaterialTheme.colorScheme.background)) {
+                                when (priorDestination) {
+                                    Destination.Home -> HomeScreen(tracks, playback, model::toggle, { nowPlaying = true },
+                                        model::shuffleAll, { picker.launch(arrayOf("audio/*")) }, ::openTransfer, model::play, { options = it }, content)
+                                    Destination.Library -> LibraryScreen(tracks, prefs, model, { picker.launch(arrayOf("audio/*")) },
+                                        ::scan, { select(Destination.Playlists) }, { options = it }, content)
+                                    Destination.Playlists -> PlaylistsScreen(allTracks, model, null, { openedPlaylist = it }, ::openTransfer,
+                                        ::searchTitle, { options = it }, content)
+                                    Destination.Search -> SearchScreen(query, { query = it }, model, tracks, { options = it }, content)
+                                    Destination.Listening -> ListeningScreen(model, content)
+                                    Destination.Downloads -> DownloadsScreen(model, { picker.launch(arrayOf("audio/*")) }, { title ->
+                                        searchTitle(title); model.search(title)
+                                    }, ::openTransfer, content)
+                                }
+                            }
+                        }
+                        Box(content.graphicsLayer {
+                            val direction = if (backEdge == 1) -1f else 1f
+                            translationX = direction * size.width * 0.12f * backProgress
+                            scaleX = 1f - 0.04f * backProgress
+                            scaleY = scaleX
+                            alpha = 1f - 0.12f * backProgress
+                        }.background(MaterialTheme.colorScheme.background)) {
                         when {
                             settings -> SettingsScreen(prefs, allTracks, model, content)
                             transferOpen -> TransferScreen(transfer, { id ->
@@ -194,6 +254,7 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
                                     model.search(title)
                                 }, ::openTransfer, content)
                             }
+                        }
                         }
                     }
                 }
@@ -226,8 +287,14 @@ private val dockDestinations = Destination.entries.filterNot { it == Destination
     tracks: List<Track>, playing: Playback, toggle: () -> Unit, openPlayer: () -> Unit, shuffle: () -> Unit,
     import: () -> Unit, transfer: () -> Unit, play: (Track, List<Track>) -> Unit, options: (Track) -> Unit, modifier: Modifier
 ) {
-    val recent = remember(tracks) { tracks.asSequence().filter { it.playedAt > 0 }.sortedByDescending { it.playedAt }.take(5).toList() }
-    val favorites = remember(tracks) { tracks.asSequence().filter(Track::favorite).take(5).toList() }
+    val recent by produceState(emptyList<Track>(), tracks) {
+        value = withContext(Dispatchers.Default) {
+            tracks.asSequence().filter { it.playedAt > 0 }.sortedByDescending { it.playedAt }.take(5).toList()
+        }
+    }
+    val favorites by produceState(emptyList<Track>(), tracks) {
+        value = withContext(Dispatchers.Default) { tracks.asSequence().filter(Track::favorite).take(5).toList() }
+    }
     val current = remember(tracks, playing.trackId) { tracks.firstOrNull { it.id == playing.trackId } }
     LazyColumn(modifier, contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(13.dp)) {
