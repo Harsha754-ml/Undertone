@@ -1,40 +1,35 @@
-# Publishing Undertone updates
+# Releasing and updating Undertone
 
-The Software Update screen reads the latest published GitHub Release. Release assets must include `undertone.apk` and `update.json`, which the release workflow creates after building, testing and verifying the APK. The installer verifies the checksum, package, version, Android compatibility and signing certificate before opening Android's installer.
+The GitHub workflows build the LastWave-based project in `undertone-native/`, package ID `dev.undertone.player`. It includes the LastWave source, assets, license and third-party notices. This is a separate Android application from the earlier `dev.undertone` prototype; it cannot install over that package or automatically migrate its data.
 
-## Signing setup
+## Release signing
 
-Protect the keystore and passwords with an offline backup. Losing the key prevents future releases from updating existing installations. Never commit the keystore or passwords.
+In GitHub repository settings, add these Actions secrets:
 
-In PowerShell on the Windows machine, choose a secure private location and substitute your own alias. Android Studio's bundled keytool is shown here.
+- `UNDERTONE_KEYSTORE_BASE64`: base64-encoded release keystore.
+- `UNDERTONE_STORE_PASSWORD`: keystore password.
+- `UNDERTONE_KEY_ALIAS`: signing key alias.
+- `UNDERTONE_KEY_PASSWORD`: signing key password.
 
-```powershell
-$keytool = "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"
-& $keytool -genkeypair -v -keystore "$env:USERPROFILE\undertone-release.jks" -alias undertone -keyalg RSA -keysize 4096 -validity 10000
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\undertone-release.jks")) | Set-Clipboard
-```
+Use the **same private signing key** for every release of `dev.undertone.player`. The workflow verifies that its certificate SHA-256 is `21a86a6722e0bf9aa42a48cae6382b4b321bd16aa223af9a968e1a7fb507f433`. If the existing key does not match, find the correct key before publishing an update. A new key will not update installations signed with the old key. Keep the key and passwords backed up privately; do not commit them.
 
-Enter strong passwords when prompted. The second command copies the encoded private key to the clipboard. Clear the clipboard after adding the secret with `Set-Clipboard -Value ""`.
+Each push to `main` runs the release workflow. You can also run **Actions → Release → Run workflow**. Each run generates a version name `1.0.<run number>` and a version code `1000000 + <run number>`, builds a signed APK, verifies its package and certificate, and publishes it with an SHA-256 checksum and `update.json`. The workflow checks the previous release metadata for a downgrade when available. A failed build publishes nothing. Pull requests build a debug APK through Android CI.
 
-On GitHub open the repository, **Settings → Secrets and variables → Actions → New repository secret**. Create these four secrets.
+GitHub Actions must be enabled and granted permission to create releases. The checkout and workflow changes must be committed and pushed before GitHub can run them. Do not publish an unverified APK merely to bypass a failing build.
 
-| Secret | Value |
-| --- | --- |
-| `UNDERTONE_KEYSTORE_BASE64` | The clipboard value generated above |
-| `UNDERTONE_STORE_PASSWORD` | Keystore password |
-| `UNDERTONE_KEY_ALIAS` | `undertone`, or the alias chosen above |
-| `UNDERTONE_KEY_PASSWORD` | Key password |
+## Installing updates
 
-Open **Actions → Publish Android release → Run workflow** and enter a higher semantic version. The workflow derives the version code from the run number, validates it against the previous release, runs tests and lint, verifies the signed package and certificate, then publishes the release and checksum. All subsequent releases must use the same key.
+A manual check starts the update when a newer release is found. The app checks the latest GitHub Release, chooses an APK and verifies the GitHub asset SHA-256 and package ID before passing it to Android's installer. Android also checks the signing certificate. Android may require the user to allow Undertone to install unknown apps and confirm the installation. If the in-app download or installation fails, the app opens the GitHub release page; it also has a GitHub button in the update dialog.
 
-The local Android debug keystore matches the public signing certificate of the preserved 0.3.0 debug APK (SHA-256 `cd0b6f6614346f59fd742a1067bb380634c237a87cdf21b3c2f004b17d2544c0`). Compare the certificate of the APK installed on the phone before relying on that match. A freshly generated release key cannot install over a debug-signed installation. Android normally deletes private app data when uninstalling, and Undertone currently disables Android backup. Export playlists and preserve music files before any required reinstall. Reusing a debug key has security implications because its standard password is widely known.
+A debug build is usually signed by a different key from the release APK. It cannot be updated by that release unless their signing certificates match. Keep a copy of any data before uninstalling an incompatible app.
 
-To use the matching local debug key instead of creating a new release key, copy it to the clipboard with:
+## Local build
+
+Install JDK 21, Android SDK Platform 37, Build Tools 37.0.0, NDK 28.2.13676358 and CMake 3.22.1. Configure `undertone-native/local.properties` with your SDK location, then run:
 
 ```powershell
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$env:USERPROFILE\.android\debug.keystore")) | Set-Clipboard
+cd undertone-native
+.\gradlew.bat :app:assembleDebug -PtargetAbis=arm64-v8a
 ```
 
-Set `UNDERTONE_KEYSTORE_BASE64` to the clipboard value, `UNDERTONE_KEY_ALIAS` to `androiddebugkey`, and both password secrets to `android`. Clear the clipboard after saving the secret. Keep a secure backup of the keystore.
-
-GitHub access and configured secrets are needed to execute the release workflow. Update installation requires Android's permission to install apps from Undertone and confirmation in the system installer.
+The LastWave-based code is GPL-3.0; preserve its license, attribution, third-party notices and corresponding source when distributing the app. See `undertone-native/LICENSE` and `undertone-native/docs/credits.md`.

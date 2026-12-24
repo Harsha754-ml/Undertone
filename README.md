@@ -1,3 +1,5 @@
+> **Current app:** The LastWave-based Undertone Android project is in [`undertone-native/`](undertone-native/). GitHub Actions builds and releases that project. The original local-first prototype remains in `app/` for reference and is not the APK published by these workflows. See [release and update setup](UPDATING.md).
+
 # Undertone
 
 A local-first Android music player. Import your audio, organize it into playlists, and listen offline. Playback, playlist file transfer, and customization work without an account or subscription.

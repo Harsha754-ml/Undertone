@@ -1,98 +1,203 @@
-name: Publish Android release
+name: Release
+
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      version:
-        description: Version name (for example 1.0.1)
-        required: true
-        type: string
+      target_abis:
+        description: "Comma-separated ABIs to bundle (e.g. arm64-v8a,armeabi-v7a or arm64-v8a,armeabi-v7a,x86,x86_64)"
+        required: false
+        default: "arm64-v8a,armeabi-v7a"
+
 permissions:
   contents: write
+
 concurrency:
-  group: undertone-release
+  group: release
   cancel-in-progress: false
+
+env:
+  SENTRY_DSN: ""
+  SENTRY_WEAR_DSN: ""
+  EXPECTED_PACKAGE: "dev.undertone.player"
+  EXPECTED_CERT_SHA256: "21a86a6722e0bf9aa42a48cae6382b4b321bd16aa223af9a968e1a7fb507f433"
+  USE_CCACHE: "1"
+
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
+
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - uses: gradle/actions/setup-gradle@v4
-      - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools'
-      - run: sdkmanager 'platforms;android-36' 'build-tools;35.0.0'
-      - name: Validate version and signing configuration
+
+      - name: Resolve version and check if already released
+        id: meta
         env:
-          VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
-          KEYSTORE_BASE64: ${{ secrets.UNDERTONE_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
-          UNDERTONE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          for name in KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing signing secret $name. See UPDATING.md."
-              exit 1
-            fi
-          done
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/undertone.jks"
-          chmod 600 "$RUNNER_TEMP/undertone.jks"
-          if ! keytool -list -keystore "$RUNNER_TEMP/undertone.jks" -storepass:env UNDERTONE_STORE_PASSWORD -alias "$KEY_ALIAS" >/dev/null 2>&1; then
-            echo "::error::The keystore, store password or alias is invalid."
+          VERSION="1.0.${GITHUB_RUN_NUMBER}"
+          TAG="v${VERSION}"
+          VERSION_CODE="$((1000000 + GITHUB_RUN_NUMBER))"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists; refusing to overwrite a published update."
             exit 1
           fi
-          code=$((10000 + GITHUB_RUN_NUMBER))
-          test "$code" -le 2100000000
-          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "Version already exists"; exit 1; fi
-          previous=$(gh release view --json tagName -q .tagName 2>/dev/null || true)
-          if [ -n "$previous" ]; then
-            gh release download "$previous" --pattern update.json --dir "$RUNNER_TEMP"
-            python3 -c 'import json,sys; assert int(sys.argv[1]) > json.load(open(sys.argv[2]))["versionCode"]' "$code" "$RUNNER_TEMP/update.json"
-            python3 -c 'import json,sys; a=tuple(map(int,json.load(open(sys.argv[1]))["versionName"].split("."))); b=tuple(map(int,sys.argv[2].split("."))); assert b > a' "$RUNNER_TEMP/update.json" "$VERSION"
+          if gh release view --json tagName --jq .tagName > "$RUNNER_TEMP/latest-tag" 2>/dev/null; then
+            latest_tag="$(cat "$RUNNER_TEMP/latest-tag")"
+            if gh release download "$latest_tag" --pattern update.json --dir "$RUNNER_TEMP/previous-update" 2>/dev/null; then
+              python3 - "$RUNNER_TEMP/previous-update/update.json" "$EXPECTED_PACKAGE" "$VERSION_CODE" "$VERSION" <<'PY'
+          import json, sys
+          previous = json.load(open(sys.argv[1], encoding="utf-8"))
+          if previous.get("packageName") == sys.argv[2]:
+              if int(previous["versionCode"]) >= int(sys.argv[3]):
+                  sys.exit("Previous release versionCode is not lower; refusing a downgrade.")
+              def version(value):
+                  return tuple(int(part) for part in value.lstrip("vV").split("."))
+              if version(previous["versionName"]) >= version(sys.argv[4]):
+                  sys.exit("Previous release versionName is not lower; refusing a downgrade.")
+          PY
+            fi
           fi
-          echo "RELEASE_CODE=$code" >> "$GITHUB_ENV"
-      - name: Build and test signed APK
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v4
+        if: steps.meta.outputs.should_release == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Setup Android SDK components
+        if: steps.meta.outputs.should_release == 'true'
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-37.0 build-tools;37.0.0 cmake;3.22.1 ndk;28.2.13676358"
+
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.meta.outputs.should_release == 'true'
+
+      - name: Cache native CMake build dirs
+        if: steps.meta.outputs.should_release == 'true'
+        uses: actions/cache@v4
+        with:
+          path: |
+            undertone-native/app/.cxx
+            undertone-native/audio/decent-usb-audio-driver/.cxx
+          key: cxx-release-${{ runner.os }}-${{ hashFiles('undertone-native/app/src/main/cpp/**', 'undertone-native/audio/decent-usb-audio-driver/src/main/jni/**') }}
+          restore-keys: |
+            cxx-release-${{ runner.os }}-
+
+      - name: Decode signing keystore
+        if: steps.meta.outputs.should_release == 'true'
         env:
-          UNDERTONE_KEYSTORE: ${{ runner.temp }}/undertone.jks
-          UNDERTONE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
-          UNDERTONE_KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
-          UNDERTONE_KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
-          VERSION: ${{ inputs.version }}
-        run: bash gradlew :app:testDebugUnitTest :app:testReleaseUnitTest :app:lintDebug :app:assembleRelease -PreleaseVersionCode="$RELEASE_CODE" -PreleaseVersionName="$VERSION"
-      - name: Verify APK and prepare metadata
-        env:
-          VERSION: ${{ inputs.version }}
-          UNDERTONE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
-          UNDERTONE_KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
+          UNDERTONE_KEYSTORE_BASE64: ${{ secrets.UNDERTONE_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          APK=app/build/outputs/apk/release/app-release.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
-          expected=$(keytool -list -v -keystore "$RUNNER_TEMP/undertone.jks" -storepass:env UNDERTONE_STORE_PASSWORD -alias "$UNDERTONE_KEY_ALIAS" | sed -n 's/.*SHA256: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          actual=$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | sed -n 's/Signer #1 certificate SHA-256 digest: //p')
-          test -n "$expected" && test "$expected" = "$actual"
-          if [ -f "$RUNNER_TEMP/update.json" ]; then
-            python3 -c 'import json,sys; assert json.load(open(sys.argv[1]))["certificateSha256"] == sys.argv[2]' "$RUNNER_TEMP/update.json" "$actual"
+          if [[ -z "$UNDERTONE_KEYSTORE_BASE64" ]]; then
+            echo "::error::Missing secret UNDERTONE_KEYSTORE_BASE64"
+            exit 1
           fi
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep "package: name='dev.undertone' versionCode='$RELEASE_CODE' versionName='$VERSION'"
-          cp "$APK" undertone.apk
-          sha256sum undertone.apk > undertone.apk.sha256
-          python3 -c 'import json,sys; json.dump({"versionName":sys.argv[1],"versionCode":int(sys.argv[2]),"sha256":sys.argv[3],"certificateSha256":sys.argv[4]},open("update.json","w"))' "$VERSION" "$RELEASE_CODE" "$(sha256sum undertone.apk | cut -d' ' -f1)" "$actual"
-      - name: Publish verified release
+          echo "$UNDERTONE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/undertone-release.jks"
+
+      - name: Build signed Release APK
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          RELEASE_STORE_FILE: ${{ runner.temp }}/undertone-release.jks
+          RELEASE_STORE_PASSWORD: ${{ secrets.UNDERTONE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.UNDERTONE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TARGET_ABIS: ${{ inputs.target_abis || 'arm64-v8a,armeabi-v7a' }}
+        run: |
+          set -euo pipefail
+          ABI_ARG=()
+          if [[ -n "$TARGET_ABIS" ]]; then
+            ABI_ARG=("-PtargetAbis=${TARGET_ABIS}")
+          fi
+          cd undertone-native
+          bash ./gradlew :app:assembleRelease \
+            -PversionNameOverride="$VERSION" \
+            -PversionCodeOverride="$VERSION_CODE" \
+            "${ABI_ARG[@]}" \
+            --no-daemon --stacktrace
+
+      - name: Verify APK package, signature, and write release metadata
+        if: steps.meta.outputs.should_release == 'true'
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
+        run: |
+          set -euo pipefail
+          SRC_APK="$(find undertone-native/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n1)"
+          if [[ -z "$SRC_APK" || ! -f "$SRC_APK" ]]; then
+            echo "::error::No release APK found in app/build/outputs/apk/release"
+            exit 1
+          fi
+          OUT_DIR="$RUNNER_TEMP/release-out"
+          mkdir -p "$OUT_DIR"
+          OUT_APK="$OUT_DIR/Undertone-v${VERSION}.apk"
+          cp "$SRC_APK" "$OUT_APK"
+
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/37.0.0"
+          BADGING="$("$BUILD_TOOLS/aapt2" dump badging "$OUT_APK")"
+          PKG="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\([^']*\)'.*/\1/p" | head -n1)"
+          if ! printf '%s\n' "$BADGING" | grep -F "versionCode='$VERSION_CODE' versionName='$VERSION'" >/dev/null; then
+            echo "::error::APK version does not match release metadata"
+            exit 1
+          fi
+          if [[ "$PKG" != "$EXPECTED_PACKAGE" ]]; then
+            echo "::error::Unexpected package name '$PKG' (expected '$EXPECTED_PACKAGE')"
+            exit 1
+          fi
+
+          CERT_SHA="$("$BUILD_TOOLS/apksigner" verify --print-certs "$OUT_APK" | grep -m1 -oE 'SHA-256 digest: [0-9a-fA-F]+' | awk '{print tolower($3)}')"
+          if [[ "$CERT_SHA" != "$EXPECTED_CERT_SHA256" ]]; then
+            echo "::error::Signing cert SHA-256 mismatch: got '$CERT_SHA', expected '$EXPECTED_CERT_SHA256'"
+            exit 1
+          fi
+
+          APK_SHA="$(sha256sum "$OUT_APK" | awk '{print $1}')"
+          echo "${APK_SHA}  Undertone-v${VERSION}.apk" > "$OUT_DIR/Undertone-v${VERSION}.apk.sha256"
+
+          cat > "$OUT_DIR/update.json" <<EOF
+          {
+            "versionName": "${VERSION}",
+            "versionCode": ${VERSION_CODE},
+            "tag": "${TAG}",
+            "packageName": "${EXPECTED_PACKAGE}",
+            "certificateSha256": "${CERT_SHA}",
+            "apkName": "Undertone-v${VERSION}.apk",
+            "apkSha256": "${APK_SHA}",
+            "downloadUrl": "https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Undertone-v${VERSION}.apk"
+          }
+          EOF
+
+          echo "Verified ${OUT_APK} (pkg=${PKG}, cert=${CERT_SHA}, sha256=${APK_SHA})"
+
+      - name: Publish GitHub Release
+        if: steps.meta.outputs.should_release == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ inputs.version }}
-        run: gh release create "v$VERSION" undertone.apk undertone.apk.sha256 update.json --target "$GITHUB_SHA" --title "Undertone $VERSION" --generate-notes
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="$RUNNER_TEMP/release-out"
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            "$OUT_DIR/Undertone-v${VERSION}.apk" \
+            "$OUT_DIR/Undertone-v${VERSION}.apk.sha256" \
+            "$OUT_DIR/update.json" \
+            --title "Undertone ${VERSION}" \
+            --generate-notes
+
+      - name: Clean up keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/undertone-release.jks"
