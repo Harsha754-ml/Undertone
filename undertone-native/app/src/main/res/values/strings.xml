@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="settings_launcher_app">App settings</string>
+    <string name="settings_launcher_sub">Long-press actions</string>
     <string name="app_name" translatable="false">Undertone</string>
     <string name="widget_name">Undertone Player</string>
     <string name="widget_description">Artwork, track details and playback controls for every media app</string>
@@ -90,7 +92,7 @@
     <string name="settings_downloads_empty">No offline songs downloaded</string>
 
     <string name="settings_connectors">Connectors</string>
-    <string name="settings_connectors_sub">YouTube Music, Spotify &amp; Scrobblers</string>
+    <string name="settings_connectors_sub">YouTube Music and Spotify</string>
     <string name="settings_modules_title">Provider Modules</string>
     <string name="settings_modules_sub">Extra sources queried alongside the addon</string>
     <string name="settings_modules_query_title">Query modules during playback</string>

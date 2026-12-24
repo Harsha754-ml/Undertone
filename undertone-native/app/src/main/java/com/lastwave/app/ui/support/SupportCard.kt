@@ -194,10 +194,10 @@ internal fun SupportCard(
                     FlowRow(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (stackButtons) 1 else 2) {
                         val donateInteraction = remember { MutableInteractionSource() }
                         val starInteraction = remember { MutableInteractionSource() }
-                        Button(onClick = { onAction(SupportPromptAction.DONATE); donating = true }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).expressivePressScale(donateInteraction), interactionSource = donateInteraction, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
+                        Button(onClick = { onAction(SupportPromptAction.FEEDBACK); openLink(SupportLinks.GITHUB_REPO_URL + "/issues/new/choose") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).expressivePressScale(donateInteraction), interactionSource = donateInteraction, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
                             Icon(Icons.Rounded.FavoriteBorder, null, Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.support_donate))
+                            Text(stringResource(R.string.support_feedback))
                         }
                         FilledTonalButton(onClick = { onAction(SupportPromptAction.STAR); openLink(SupportLinks.GITHUB_REPO_URL) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).expressivePressScale(starInteraction), interactionSource = starInteraction, contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)) {
                             Icon(Icons.Rounded.StarOutline, null, Modifier.size(18.dp))

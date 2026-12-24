@@ -139,9 +139,9 @@ class MusicHapticsController @Inject constructor(
 
     /** Associates the taps installed in [player]'s sinks with that player. */
     fun registerPlayerTaps(player: Player, taps: List<MusicHapticsAnalyzer>) {
-        tapsByPlayer[player] = taps.toList()
+        tapsByPlayer[player] = taps
         if (boundPlayer?.get() === player) {
-            activeTaps = taps.toList()
+            activeTaps = taps
             reconcileEngineState()
         }
     }

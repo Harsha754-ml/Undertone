@@ -36,6 +36,7 @@ import com.lastwave.app.data.local.AppIconManager
 import com.lastwave.app.data.repository.LastFmAuthCallbackCoordinator
 import com.lastwave.app.ui.navigation.LastWaveNavHost
 import com.lastwave.app.ui.navigation.Screen
+import com.lastwave.app.playback.toPlayableTrack
 import com.lastwave.app.ui.player.PlayerHost
 import com.lastwave.app.ui.theme.LastWaveTheme
 import com.lastwave.app.ui.theme.ThemeViewModel
@@ -66,6 +67,12 @@ open class MainShellActivity : androidx.fragment.app.FragmentActivity() {
 
     @Inject
     lateinit var musicPlayer: dagger.Lazy<com.lastwave.app.playback.MusicPlayer>
+
+    @Inject
+    lateinit var shortcutPlaylists: dagger.Lazy<com.lastwave.app.data.playlist.PlaylistRepository>
+
+    @Inject
+    lateinit var shortcutHistory: dagger.Lazy<com.lastwave.app.data.repository.SongPlayStatsRepository>
 
     private var launchSplash by mutableStateOf<SplashScreenViewProvider?>(null)
     private val launchIcon by lazy { AppIconManager.currentIcon(this) }
@@ -123,6 +130,7 @@ open class MainShellActivity : androidx.fragment.app.FragmentActivity() {
         val restoredState = sanitizeSavedState(savedInstanceState)
         super.onCreate(restoredState)
         AppIconManager.updateSplashTheme(this, launchIcon)
+        com.lastwave.app.data.local.LauncherShortcuts.refresh(this)
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // Adopt choices made via system Settings -> App languages so the
@@ -368,6 +376,33 @@ open class MainShellActivity : androidx.fragment.app.FragmentActivity() {
     }
 
     private fun handlePlaybackIntent(intent: Intent?) {
+        val shortcuts = com.lastwave.app.data.local.LauncherShortcuts
+        if (intent?.action == shortcuts.ACTION_RECENT || intent?.action == shortcuts.ACTION_SHUFFLE) {
+            val action = intent.action
+            if ((action == shortcuts.ACTION_RECENT && !shortcuts.recentEnabled(this)) ||
+                (action == shortcuts.ACTION_SHUFFLE && !shortcuts.shuffleEnabled(this))) return
+            lifecycleScope.launch {
+                val tracks = kotlinx.coroutines.withContext(Dispatchers.IO) {
+                    if (action == shortcuts.ACTION_SHUFFLE) {
+                        val id = shortcuts.playlistId(this@MainShellActivity)
+                        shortcutPlaylists.get().getAll().firstOrNull { it.id == id }?.tracks.orEmpty()
+                            .map { it.toPlayableTrack() }
+                    } else {
+                        val library = shortcutPlaylists.get().getAll().flatMap { it.tracks }
+                            .associateBy { "${it.name.trim()}|${it.artist.trim()}".lowercase() }
+                        shortcutHistory.get().recentlyPlayed(30).filter { it.lastPlayedAtMillis > 0 }
+                            .mapNotNull { recent ->
+                                library[recent.trackKey]?.toPlayableTrack() ?: recent.videoId?.takeIf { it.isNotBlank() }?.let { videoId ->
+                                    com.lastwave.app.playback.PlayableTrack(title = recent.title, artist = recent.artist, videoId = videoId, artworkUrl = recent.artworkUrl)
+                                }
+                            }
+                    }
+                }
+                if (tracks.isEmpty()) android.widget.Toast.makeText(this@MainShellActivity, "No songs available for this shortcut", android.widget.Toast.LENGTH_SHORT).show()
+                else musicPlayer.get().playQueue(tracks, sourceLabel = if (action == shortcuts.ACTION_SHUFFLE) "Playlist" else "Recently played", startShuffled = action == shortcuts.ACTION_SHUFFLE)
+            }
+            return
+        }
         if (intent?.action == android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH) {
             val playbackIntent = Intent(this, com.lastwave.app.playback.MusicPlaybackService::class.java)
                 .setAction(intent.action)

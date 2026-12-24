@@ -1946,7 +1946,7 @@ class MusicPlayer @Inject constructor(
         // NativeProcessingAudioSink.handleBuffer: Media3 1.2.1 drops custom
         // AudioProcessors on its float output path, so a DefaultAudioSink tap
         // never receives audio here.
-        val hapticTaps = mutableListOf<com.lastwave.app.playback.haptics.MusicHapticsAnalyzer>()
+        val hapticTaps = java.util.concurrent.CopyOnWriteArrayList<com.lastwave.app.playback.haptics.MusicHapticsAnalyzer>()
         val renderersFactory = object : DefaultRenderersFactory(appContext) {
             override fun buildAudioSink(
                 context: Context,

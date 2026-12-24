@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="support_title">Apoie a LastWave</string>
-    <string name="support_eyebrow">Curtindo a LastWave?</string>
-    <string name="support_headline">Apoie o desenvolvimento da LastWave!</string>
+    <string name="support_title">Apoie a Undertone</string>
+    <string name="support_eyebrow">Curtindo a Undertone?</string>
+    <string name="support_headline">Apoie o desenvolvimento da Undertone!</string>
     <string name="support_body">A Última Onda permanece livre para sempre. Uma estrela ou qualquer doação ajuda a manter a música fluída. Obrigado por estar aqui.</string>
     <string name="support_donate">Doar</string>
     <string name="support_star">Favoritar o repositório</string>
@@ -14,7 +14,7 @@
     </plurals>
     <string name="support_expand_short">Dê uma olhada</string>
     <string name="support_donate_title">Mantenha as ondas a chegar</string>
-    <string name="support_donate_body">Escolha uma maneira de apoiar a LastWave. Cada pequena parte significa muito.</string>
+    <string name="support_donate_body">Escolha uma maneira de apoiar a Undertone. Cada pequena parte significa muito.</string>
     <string name="support_back">Voltar para opções de suporte</string>
     <string name="support_coffee">Me compre um café</string>
     <string name="support_crypto">Crypto</string>

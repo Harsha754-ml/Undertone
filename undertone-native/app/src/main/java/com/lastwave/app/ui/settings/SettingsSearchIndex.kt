@@ -160,7 +160,7 @@ object SettingsSearchIndex {
                 SettingsEntry(
                     id = "services.connectors",
                     title = "Connectors",
-                    subtitle = "YouTube Music, Spotify & Scrobblers",
+                    subtitle = "YouTube Music and Spotify",
                     keywords = listOf("connectors", "accounts", "services", "youtube", "spotify", "scrobblers", "lastfm", "listenbrainz", "librefm"),
                     icon = Icons.Rounded.CloudSync,
                     iconContainer = { MaterialTheme.colorScheme.primaryContainer },
@@ -1835,6 +1835,6 @@ object SettingsSearchIndex {
                     type = EntryType.ACTION,
                 )
             )
-        }
+        }.filterNot { it.parentTab == SettingsTab.SCROBBLERS || it.parentTab == SettingsTab.SPOTIFY }
     }
 }

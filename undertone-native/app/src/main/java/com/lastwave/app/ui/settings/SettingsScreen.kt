@@ -35,8 +35,6 @@ import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.FolderOpen
-import com.lastwave.app.ui.jam.LastWaveJamSheet
-import com.lastwave.app.ui.jam.LastWaveJamViewModel
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -215,6 +213,7 @@ import androidx.compose.material.icons.rounded.SmartDisplay
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.SwitchAccount
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Shuffle
 import androidx.compose.material.icons.rounded.QueueMusic
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.FileDownload
@@ -384,6 +383,13 @@ enum class SettingsTab(
         subtitle = "Presets and custom color controls",
         icon = Icons.Rounded.ColorLens,
     ),
+    APP(
+        titleRes = R.string.settings_launcher_app,
+        subtitleRes = R.string.settings_launcher_sub,
+        title = "App settings",
+        subtitle = "Launcher shortcuts",
+        icon = Icons.Rounded.Apps,
+    ),
     CONNECTORS(
         titleRes = R.string.settings_connectors,
         subtitleRes = R.string.settings_connectors_sub,
@@ -456,7 +462,7 @@ enum class SettingsTab(
     ),
 }
 
-internal val connectorSettingsTabs = listOf(SettingsTab.YOUTUBE, SettingsTab.SPOTIFY, SettingsTab.SCROBBLERS)
+internal val connectorSettingsTabs = listOf(SettingsTab.YOUTUBE, SettingsTab.SPOTIFY)
 
 private enum class ScrobblerSettingsPage(val title: String, val service: ExtraService?) {
     LIBREFM("Libre.fm", ExtraService.LIBREFM),
@@ -491,15 +497,12 @@ fun SettingsScreen(
     onOpenExternalImport: () -> Unit = {},
     onOpenSpotifyLogin: () -> Unit = {},
     onOpenSpotifyTokenImport: () -> Unit = {},
-    onOpenJam: () -> Unit = {},
     onOpenCompanion: () -> Unit = {},
     viewModel: SettingsViewModel = hiltViewModel(),
-    jamViewModel: LastWaveJamViewModel = hiltViewModel(),
 ) {
     val textContext = LocalContext.current
 
     val session by viewModel.session.collectAsStateWithLifecycle()
-    val jamUiState by jamViewModel.uiState.collectAsStateWithLifecycle()
     val avatarUrl by viewModel.avatarUrl.collectAsStateWithLifecycle()
     val theme by viewModel.theme.collectAsStateWithLifecycle()
     val savedAccentPresets by viewModel.savedAccentPresets.collectAsStateWithLifecycle()
@@ -515,6 +518,11 @@ fun SettingsScreen(
     val ytLastSyncAt by viewModel.ytLastSyncAt.collectAsStateWithLifecycle()
     val syncedPlaylistIds by viewModel.syncedPlaylistIds.collectAsStateWithLifecycle()
     val allPlaylists by viewModel.allPlaylists.collectAsStateWithLifecycle()
+    val shortcuts = com.lastwave.app.data.local.LauncherShortcuts
+    var shortcutRecent by remember { mutableStateOf(shortcuts.recentEnabled(textContext)) }
+    var shortcutShuffle by remember { mutableStateOf(shortcuts.shuffleEnabled(textContext)) }
+    var shortcutPlaylist by remember { mutableStateOf(shortcuts.playlistId(textContext)) }
+    var showShortcutPlaylists by remember { mutableStateOf(false) }
     val ytAccountPlaylists by viewModel.ytAccountPlaylists.collectAsStateWithLifecycle()
     val hiddenYtLibraryPlaylistIds by viewModel.hiddenYtLibraryPlaylistIds.collectAsStateWithLifecycle()
     val ytChannels by viewModel.ytChannels.collectAsStateWithLifecycle()
@@ -595,7 +603,6 @@ fun SettingsScreen(
     var showStatsProviderDialog by remember { mutableStateOf(false) }
     var showCookieLoginDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
-    var showJamSheet by remember { mutableStateOf(false) }
     var activeSettingDetail by remember { mutableStateOf<SettingDetailInfo?>(null) }
     val currentLanguage = remember(misc.appLanguageTag) { AppLanguage.fromTag(misc.appLanguageTag) }
 
@@ -809,28 +816,14 @@ fun SettingsScreen(
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SectionLabel(textContext.getString(R.string.set_collaboration_and_social))
-                                SettingsGroup(rowCount = 2) { index, position ->
-                                    if (index == 1) {
-                                        SettingsActionCard(
-                                            icon = Icons.Rounded.Computer,
-                                            iconContainer = MaterialTheme.colorScheme.primaryContainer,
-                                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            title = stringResource(R.string.companion_title),
-                                            subtitle = stringResource(R.string.companion_settings_subtitle),
-                                            onClick = onOpenCompanion,
-                                            position = position,
-                                        )
-                                    } else SettingsActionCard(
-                                        icon = Icons.Rounded.Group,
+                                SettingsGroup(rowCount = 1) { _, position ->
+                                    SettingsActionCard(
+                                        icon = Icons.Rounded.Computer,
                                         iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                         iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        title = stringResource(R.string.settings_jam_title),
-                                        subtitle = if (jamUiState.isConnected) {
-                                            textContext.getString(R.string.set_jam_session_info, (jamUiState.roomCode).toString(), (jamUiState.participants.size).toString())
-                                        } else {
-                                            stringResource(R.string.settings_jam_sub)
-                                        },
-                                        onClick = onOpenJam,
+                                        title = stringResource(R.string.companion_title),
+                                        subtitle = stringResource(R.string.companion_settings_subtitle),
+                                        onClick = onOpenCompanion,
                                         position = position,
                                     )
                                 }
@@ -857,7 +850,7 @@ fun SettingsScreen(
                                             iconContainer = MaterialTheme.colorScheme.primaryContainer,
                                             iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
                                             title = stringResource(R.string.settings_connectors),
-                                            subtitle = stringResource(R.string.settings_connectors_sub),
+                                            subtitle = "YouTube Music and Spotify",
                                             onClick = { activeTab = SettingsTab.CONNECTORS },
                                             position = position,
                                         )
@@ -878,7 +871,7 @@ fun SettingsScreen(
                         item {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 SectionLabel(textContext.getString(R.string.set_playback_and_ui))
-                                SettingsGroup(rowCount = 3) { index, position ->
+                                SettingsGroup(rowCount = 4) { index, position ->
                                     when (index) {
                                         0 -> SettingsActionCard(
                                             icon = Icons.Rounded.Palette,
@@ -898,7 +891,7 @@ fun SettingsScreen(
                                             onClick = { activeTab = SettingsTab.AUDIO },
                                             position = position,
                                         )
-                                        else -> SettingsActionCard(
+                                        2 -> SettingsActionCard(
                                             icon = Icons.Rounded.QueueMusic,
                                             iconContainer = MaterialTheme.colorScheme.secondaryContainer,
                                             iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -908,6 +901,15 @@ fun SettingsScreen(
                                                 if (count > 0) textContext.getString(R.string.set_library_sub, (count).toString()) else textContext.getString(R.string.set_cat_lib_sub)
                                             },
                                             onClick = { activeTab = SettingsTab.LIBRARY },
+                                            position = position,
+                                        )
+                                        else -> SettingsActionCard(
+                                            icon = Icons.Rounded.Apps,
+                                            iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            title = "App settings",
+                                            subtitle = "Long-press actions",
+                                            onClick = { activeTab = SettingsTab.APP },
                                             position = position,
                                         )
                                     }
@@ -950,7 +952,7 @@ fun SettingsScreen(
                                 title = if (connector == SettingsTab.YOUTUBE) {
                                     stringResource(R.string.settings_section_youtube)
                                 } else stringResource(connector.titleRes),
-                                subtitle = stringResource(connector.subtitleRes),
+                                subtitle = if (connector == SettingsTab.SPOTIFY) "Coming soon" else stringResource(connector.subtitleRes),
                                 icon = connector.icon,
                                 containerColor = when (connector) {
                                     SettingsTab.YOUTUBE -> MaterialTheme.colorScheme.secondaryContainer
@@ -962,9 +964,50 @@ fun SettingsScreen(
                                     SettingsTab.SPOTIFY -> MaterialTheme.colorScheme.onPrimaryContainer
                                     else -> MaterialTheme.colorScheme.onTertiaryContainer
                                 },
-                                onClick = { activeTab = connector },
+                                onClick = { if (connector == SettingsTab.SPOTIFY) viewModel.showToast("Spotify coming soon") else activeTab = connector },
                                 modifier = Modifier.heightIn(min = connectorBlockMinHeight),
                             )
+                        }
+                    }
+
+                    SettingsTab.APP -> {
+                        item {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                SectionLabel("Long-press actions")
+                                SettingsGroup(rowCount = 3) { index, position ->
+                                    when (index) {
+                                        0 -> SettingsToggleCard(
+                                            icon = Icons.Rounded.History,
+                                            iconContainer = MaterialTheme.colorScheme.primaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            title = "Recently played",
+                                            subtitle = "Play your recent listening history",
+                                            checked = shortcutRecent,
+                                            onCheckedChange = { shortcutRecent = it; shortcuts.setRecent(textContext, it) },
+                                            position = position,
+                                        )
+                                        1 -> SettingsToggleCard(
+                                            icon = Icons.Rounded.Shuffle,
+                                            iconContainer = MaterialTheme.colorScheme.secondaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            title = "Shuffle playlist",
+                                            subtitle = "Add a playlist shuffle to the app icon",
+                                            checked = shortcutShuffle,
+                                            onCheckedChange = { shortcutShuffle = it; shortcuts.setShuffle(textContext, it) },
+                                            position = position,
+                                        )
+                                        else -> SettingsActionCard(
+                                            icon = Icons.Rounded.QueueMusic,
+                                            iconContainer = MaterialTheme.colorScheme.tertiaryContainer,
+                                            iconTint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                            title = "Playlist to shuffle",
+                                            subtitle = allPlaylists.firstOrNull { it.id == shortcutPlaylist }?.title ?: "Choose a playlist",
+                                            onClick = { showShortcutPlaylists = true },
+                                            position = position,
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
 
@@ -3194,10 +3237,23 @@ fun SettingsScreen(
         )
     }
 
-    if (showJamSheet) {
-        LastWaveJamSheet(
-            viewModel = jamViewModel,
-            onDismiss = { showJamSheet = false },
+    if (showShortcutPlaylists) {
+        AlertDialog(
+            onDismissRequest = { showShortcutPlaylists = false },
+            title = { Text("Playlist to shuffle") },
+            text = {
+                Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
+                    if (allPlaylists.isEmpty()) Text("Create a playlist first.")
+                    allPlaylists.forEach { playlist ->
+                        TextButton(onClick = {
+                            shortcutPlaylist = playlist.id
+                            shortcuts.setPlaylist(textContext, playlist.id)
+                            showShortcutPlaylists = false
+                        }) { Text(playlist.title) }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showShortcutPlaylists = false }) { Text("Close") } },
         )
     }
 

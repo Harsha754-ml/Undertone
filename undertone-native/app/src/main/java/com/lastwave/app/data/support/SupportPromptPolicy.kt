@@ -13,7 +13,7 @@ object SupportPromptLimits {
     const val PLAYBACK_CHECKPOINT_MS = 15_000L
 }
 
-enum class SupportPromptAction { DONATE, STAR }
+enum class SupportPromptAction { DONATE, STAR, FEEDBACK }
 
 data class SupportPromptState(
     val lastShownAtMs: Long? = null,
