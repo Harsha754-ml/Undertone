@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"haptics native Android"</string>
     <string name="profile_settings_sub" formatted="false">"Preferințe aplicație și opțiuni audio"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Aprobați în browser-ul dvs. Puteți deconecta oricând, - Statisticile continuă să funcționeze local."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Întrebați mai întâi Spotify înainte de opera artistică Apple Muzică, Tidală și comunitară"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Întrebați mai întâi Spotify înainte de opera artistică Apple Muzică și comunitară"</string>
     <string name="player_audio_controls" formatted="false">"Comenzi audio"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Autoredare melodii similare"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"India"</string>
     <string name="player_intensity" formatted="false">"Intensitate"</string>
     <string name="profile_join_support" formatted="false">"Alătură-te suportului"</string>
-    <string name="set_sync_library_sub" formatted="false">"Păstrează-ți biblioteca de muzică YT sincronizată cu LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Păstrează-ți biblioteca de muzică YT sincronizată cu Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm permite doar scrobbling printr-o sesiune semnată, iar singura modalitate de a obține unul fără browser este parola ta. Este trimis o singură dată, direct la Last.fm peste HTTPS, și nu a fost niciodată stocat."</string>
     <string name="set_sync_retry" formatted="false">"Ultima trecere a eșuat — se va reîncerca automat"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Frazare vocală principală · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • potrivire probabilă"</string>
     <string name="player_linked" formatted="false">"Legat"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">Ascultare Brainz -&gt; Date locale</string>
     <string name="stats_import_hint">Importă ascultarea ta de către AscenBrainz direct în statisticile locale.</string>
     <string name="stats_empty">Următoarea ascultare începe povestirea</string>
-    <string name="stats_empty_local">Redă muzica în LastWave, sau salvează-ți istoria ListenBrainz din Setări -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Redă muzica în Undertone, sau salvează-ți istoria ListenBrainz din Setări -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Nu există ascultări datate în acest interval. Încercați tot timpul sau alegeți o altă sursă.</string>
     <string name="stats_timeline">Calendar de ascultare</string>
     <string name="stats_bar_hint">Atingeți o bară pentru a-i vedea valoarea</string>

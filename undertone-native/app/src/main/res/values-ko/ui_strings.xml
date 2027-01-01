@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android 기본 햅틱"</string>
     <string name="profile_settings_sub" formatted="false">"앱 환경설정 및 오디오 옵션"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"브라우저에서 승인하세요. 언제든 연결을 해제할 수 있으며 통계는 로컬에서 계속 작동합니다."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music, Tidal 및 커뮤니티 아트워크보다 Spotify에서 먼저 가져오기"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music 및 커뮤니티 아트워크보다 Spotify에서 먼저 가져오기"</string>
     <string name="player_audio_controls" formatted="false">"오디오 제어"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"비슷한 곡 자동 재생"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"인도"</string>
     <string name="player_intensity" formatted="false">"강도"</string>
     <string name="profile_join_support" formatted="false">"지원에 참여하세요"</string>
-    <string name="set_sync_library_sub" formatted="false">"YT Music 라이브러리를 LastWave와 동기화 상태로 유지하세요"</string>
+    <string name="set_sync_library_sub" formatted="false">"YT Music 라이브러리를 Undertone와 동기화 상태로 유지하세요"</string>
     <string name="player_kick_cue_value_ms">"킥 큐 +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm는 서명된 세션을 통한 스크롤만 허용하며, 브라우저 없이 이를 얻을 수 있는 유일한 방법은 비밀번호를 사용하는 것입니다. HTTPS를 통해 Last.fm로 직접 한 번 전송되며 저장되지 않습니다."</string>
     <string name="set_sync_retry" formatted="false">"마지막 패스 실패 — 자동으로 다시 시도합니다."</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"리드 보컬 프레이징 · 300~3,200Hz"</string>
     <string name="player_likely_match" formatted="false">" • 일치할 가능성이 높음"</string>
     <string name="player_linked" formatted="false">"연결됨"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; 로컬 데이터</string>
     <string name="stats_import_hint">ListenBrainz 청취를 로컬 통계로 직접 가져오세요.</string>
     <string name="stats_empty">다음번에 들으면 이야기가 시작됩니다</string>
-    <string name="stats_empty_local">LastWave에서 음악을 재생하거나 설정 -&gt; Scrobblers -&gt; ListenBrainz에서 ListenBrainz 기록을 저장하세요.</string>
+    <string name="stats_empty_local">Undertone에서 음악을 재생하거나 설정 -&gt; Scrobblers -&gt; ListenBrainz에서 ListenBrainz 기록을 저장하세요.</string>
     <string name="stats_empty_remote">이 범위에는 날짜가 지정된 청취가 없습니다. All Time을 시도하거나 다른 소스를 선택하세요.</string>
     <string name="stats_timeline">청취 타임라인</string>
     <string name="stats_bar_hint">막대를 탭하여 값을 확인하세요.</string>

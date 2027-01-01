@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">Програвач LastWave</string>
+    <string name="widget_name">Програвач Undertone</string>
     <string name="widget_description">Деталі обкладинки, відстежування та керування відтворенням для кожної програми мультимедіа</string>
-    <string name="widget_obsidian_name">Плодове скло</string>
-    <string name="widget_obsidian_description">Гравець замороженого обсидіану склом з картонною глибиною і кришталевою дискою</string>
     <!-- Wave home-screen widgets -->
     <string name="wave_widget_strip_name">Останнім хвилевим ударним розривом · 3×1 - 4×1</string>
     <string name="wave_widget_strip_description">Повнокрилий гравець з подібним чином, відтворення, наступний і змішаний; зміна розміру між 3×1 і 4×1</string>
@@ -11,7 +9,7 @@
     <string name="wave_widget_glass_description">Фіксований квадратний програвач з покриттям кольорів, прогрес та елементів керування відтворенням</string>
     <string name="wave_widget_circular_name">Палична хвиля кругла · 2×2</string>
     <string name="wave_widget_circular_description">Фіксована кругла обкладинка з коливанням і попередньою, грою та наступним управлінням</string>
-    <string name="wave_widget_library_name">LastWave бібліотека</string>
+    <string name="wave_widget_library_name">Undertone бібліотека</string>
     <string name="wave_widget_library_description">Відтворюється, чотири останні треки та швидкий доступ; розмір між 3×2 та 4×2</string>
     <string name="wave_widget_recently_played">Нещодавно відтворені</string>
     <string name="wave_widget_coming_next">Наступне</string>
@@ -36,7 +34,7 @@
     <string name="wave_widget_playlist_recent">Недавні</string>
     <string name="wave_widget_playlist_most_played">Найбільш відтворювані</string>
     <string name="wave_widget_preview_title">Опівнічний струм</string>
-    <string name="wave_widget_preview_artist">Радіо LastWave</string>
+    <string name="wave_widget_preview_artist">Радіо Undertone</string>
     <string name="wave_widget_preview_next_one">Afterglow &#183; Lumen</string>
     <string name="wave_widget_preview_next_two">Low Tide &#183; Nocturne</string>
     <string name="wave_widget_preview_next_three">Signal Bloom &#183; Arc</string>
@@ -49,7 +47,7 @@
     <string name="update_available">Доступне оновлення</string>
     <string name="update">Оновити</string>
     <string name="dismiss_update">Відхилити оновлення</string>
-    <string name="update_ready_to_install">LastWave v%1$s готовий до встановлення</string>
+    <string name="update_ready_to_install">Undertone v%1$s готовий до встановлення</string>
     <!-- Settings -->
     <string name="settings">Налаштування</string>
     <string name="settings_section_language">Мова:</string>
@@ -102,12 +100,12 @@
     <string name="app_icon_default">Типово</string>
     <string name="app_icon_default_sub">Original Electric Lime &amp; Obsidian Teal</string>
     <string name="app_icon_desktop">Стільниця</string>
-    <string name="app_icon_desktop_sub">Видання програвача LastWave</string>
+    <string name="app_icon_desktop_sub">Видання програвача Undertone</string>
     <string name="app_icon_white">Чистий білий</string>
     <string name="app_icon_white_sub">Білий логотип з лініями чорної смуги</string>
     <string name="app_icon_black">Обсидіан Блек</string>
     <string name="app_icon_black_sub">Логотип з білими смужками</string>
-    <string name="settings_lastwave_theme">Тема підпису LastWave</string>
+    <string name="settings_lastwave_theme">Тема підпису Undertone</string>
     <string name="settings_lastwave_theme_sub">Bespoke logo palette • Electric Lime &amp; Obsidian Teal</string>
     <string name="settings_amoled">Режим AMOLED</string>
     <string name="settings_amoled_sub">Чистий чорний фон (тільки темний режим)</string>
@@ -192,7 +190,7 @@
     <string name="settings_studio_clarity_on">Кристалічно чисті відкриті звуки • деталь авіакомпанії • глибока чиста сепарація</string>
     <string name="settings_studio_clarity_off">Початковий вихід для нерегулярної форми</string>
     <string name="settings_canvas_enabled">Анімоване полотно з альбому</string>
-    <string name="settings_canvas_enabled_sub">Потік файлу руху від Apple Music, Tidal і спільноти</string>
+    <string name="settings_canvas_enabled_sub">Потік файлу руху від Apple Music і спільноти</string>
     <string name="settings_canvas_full_bleed">Повноекранний живопис</string>
     <string name="settings_canvas_full_bleed_sub">Для статичних та анімованих композицій в повноекранному режимі редагування екрану</string>
     <string name="settings_canvas_gradient_blur">Розмиття градієнта на полотні</string>
@@ -219,7 +217,7 @@
     <string name="settings_keep_lyrics_screen_awake">Не вимикати дисплей пробуджувати тексти пісень</string>
     <string name="settings_keep_lyrics_screen_awake_desc">Заборонити вимкнення екрану під час перегляду текстів пісень</string>
     <string name="settings_stop_on_recents">Зупинити відтворення при проведенні</string>
-    <string name="settings_stop_on_recents_on">Видалення LastWave з нещодавніх зупинок відтворення зупинок</string>
+    <string name="settings_stop_on_recents_on">Видалення Undertone з нещодавніх зупинок відтворення зупинок</string>
     <string name="settings_stop_on_recents_off">Відтворення триває у фоновому режимі після виходу з нещодавніх</string>
     <string name="settings_pause_on_zero_volume">Призупинити відтворення з том 0</string>
     <string name="settings_pause_on_zero_volume_desc">Автоматично призупинити відтворення коли гучність медіа досягне 0</string>
@@ -254,7 +252,7 @@
     <string name="storage_cache_last_cleared">Last cleared %1$s • %2$s freed</string>
     <string name="storage_cache_limit">Обмеження розміру кешу</string>
     <string name="storage_cache_limit_summary">Обраний ліміт кешу: %1$s • Максимально доступно: %2$s. Найстаріші кешовані елементи видаляються за потреби; завантаження виключаються.</string>
-    <string name="storage_quality_note">Ілюстрація використовує дрібні мініатюри при мобільних даних. Якщо високороздільне покриття вже кешоване, LastWave повторює їх без завантаження знову.</string>
+    <string name="storage_quality_note">Ілюстрація використовує дрібні мініатюри при мобільних даних. Якщо високороздільне покриття вже кешоване, Undertone повторює їх без завантаження знову.</string>
     <string name="storage_clear_cache">Очистити кеш</string>
     <string name="storage_clear_cache_title">Очистити кешовані файли та аудіо?</string>
     <string name="storage_clear_cache_message">Це видалить кешовані файли та транслює звук. Завантажена музика залишиться на вашому пристрої.</string>
@@ -484,7 +482,7 @@
     <string name="dialog_clear_all_text">Це видаляє ваші облікові дані, списки відтворення, завантажені пісні і кешовані дані. Це не може бути скасовано.</string>
     <string name="dialog_clear_all_confirm">Очистити все</string>
     <string name="dialog_disconnect_yt_title">Відключити музику YouTube?</string>
-    <string name="dialog_disconnect_yt_text">Списки відтворення вже віддзеркалювані до вашого облікового запису, залишаються там, але LastWave зупиняє синхронізацію та забирає підключення.</string>
+    <string name="dialog_disconnect_yt_text">Списки відтворення вже віддзеркалювані до вашого облікового запису, залишаються там, але Undertone зупиняє синхронізацію та забирає підключення.</string>
     <string name="dialog_logout_title">Вийти з Last.fm?</string>
     <string name="dialog_logout_text">Ваші плейлисти й кешовані дані збережуться.</string>
     <!-- Settings Search -->
@@ -684,7 +682,6 @@
     <string name="artist_sort_recent">Недавні</string>
     <string name="artist_sort_known">Пісні, які я знаю</string>
     <string name="pl_filter_all">Всі</string>
-    <string name="pl_filter_generated">Згенеровано</string>
     <string name="pl_filter_ytmusic">YT музика</string>
     <string name="pl_filter_spotify">Spotify</string>
     <string name="pl_filter_imported">Імпортовано</string>
@@ -1002,7 +999,7 @@
     <string name="set_eq_enable">Увімкнути еквалайзер</string>
     <string name="set_eq_custom">Користувацька</string>
     <string name="set_yt_channel">YouTube канал</string>
-    <string name="set_yt_channel_sub">Виберіть бібліотеку каналу, подобається &amp; історію використовуються LastWave</string>
+    <string name="set_yt_channel_sub">Виберіть бібліотеку каналу, подобається &amp; історію використовуються Undertone</string>
     <string name="set_yt_loading">Завантаження каналів…</string>
     <string name="set_yt_empty_title">Каналів не знайдено</string>
     <string name="set_yt_empty_sub">Перевірте своє підключення, а потім спробуйте ще раз.</string>
@@ -1040,11 +1037,11 @@
     <string name="set_usb_old">Потрібен Android 10 або новіший</string>
     <string name="set_usb_on">Прямий usbdevfs до ЦАПА • Bit-Perfect включає цю автоматично</string>
     <string name="set_usb_off">Вимкнено • Потребує USB DAC і Bit-Perfect (або цього перемикача)</string>
-    <string name="set_yt_hist_on">На • пісні, які ви слухаєте в LastWave, включно з втратами &amp; завантажуються в історії YouTube музики</string>
-    <string name="set_yt_hist_off">При роботі з LastWave залишається поза Вашою історією YouTube Music</string>
+    <string name="set_yt_hist_on">На • пісні, які ви слухаєте в Undertone, включно з втратами &amp; завантажуються в історії YouTube музики</string>
+    <string name="set_yt_hist_off">При роботі з Undertone залишається поза Вашою історією YouTube Music</string>
     <string name="set_discord_title">Rich Presence Discord</string>
     <string name="set_discord_on">На • ваш трек, якість та публіка шоу у вашому профілі Discord</string>
-    <string name="set_discord_off">Вимкнено • LastWave вимкнути ваш профіль Discord</string>
+    <string name="set_discord_off">Вимкнено • Undertone вимкнути ваш профіль Discord</string>
     <string name="set_discord_paused_title">Показати коли призупинено</string>
     <string name="set_discord_paused_on">По завершенню цієї картки залишилося до 10 хвилин</string>
     <string name="set_discord_paused_off">Вимкнено • Картка знімається, як тільки ви призупините</string>
@@ -1073,9 +1070,9 @@
     <string name="toast_sync_fail">Playlist sync failed: %1$s</string>
     <string name="toast_synced">Синхронізовано списки відтворення %1$d з локального JSON</string>
     <string name="toast_restored">Відновлено плейлисти %1$d%2$s</string>
-    <string name="toast_newer_backup">Ця резервна копія була зроблена з новішої версії LastWave</string>
-    <string name="toast_not_backup">Цей файл не схожий на резервну копію LastWave</string>
-    <string name="toast_not_json">Це не резервна копія LastWave або список відтворення JSON</string>
+    <string name="toast_newer_backup">Ця резервна копія була зроблена з новішої версії Undertone</string>
+    <string name="toast_not_backup">Цей файл не схожий на резервну копію Undertone</string>
+    <string name="toast_not_json">Це не резервна копія Undertone або список відтворення JSON</string>
     <string name="toast_empty_file">Вибраний файл порожній або недоступний для читання</string>
     <string name="toast_restore_fail">Помилка при відновленні: %1$s</string>
     <string name="toast_restore_read">Відновити помилку: %1$s</string>
@@ -1440,8 +1437,8 @@
     <string name="autoeq_gain_label">Підсилення (дБ)</string>
     <string name="autoeq_q_label">Q</string>
     <string name="signal_label_autoeq">АвтоEQ</string>
-    <string name="signal_detail_autoeq">Виправлення застосоване LastWave (змінює зразки, Android mixer все ще обходить паси)</string>
-    <string name="signal_verdict_direct_eq">Android mixer для встановлення. LastWave застосовує вашу корекцію AutoEQ, і тоді зразки йдуть прямо до HAL.</string>
+    <string name="signal_detail_autoeq">Виправлення застосоване Undertone (змінює зразки, Android mixer все ще обходить паси)</string>
+    <string name="signal_verdict_direct_eq">Android mixer для встановлення. Undertone застосовує вашу корекцію AutoEQ, і тоді зразки йдуть прямо до HAL.</string>
     <string name="signal_direct_eq">ВІДДАЛИТИ + EQ</string>
     <!-- Recommendations -->
     <string name="settings_section_recommendations">Рекомендації</string>
@@ -1466,7 +1463,7 @@
     <string name="recognize_identifying">Ідентифікація…</string>
     <string name="recognize_cancel">Скасувати</string>
     <string name="recognize_close">Закрити</string>
-    <string name="recognize_search">Шукати в LastWave</string>
+    <string name="recognize_search">Шукати в Undertone</string>
     <string name="recognize_error_playback">Цю пісню не вдалося відкрити. Перевірте підключення та повторіть спробу.</string>
     <string name="recognize_retry">Спробуйте ще раз</string>
     <string name="recognize_open_settings">Відкрити налаштування</string>

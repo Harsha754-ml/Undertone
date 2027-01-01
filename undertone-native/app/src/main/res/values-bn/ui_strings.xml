@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"অ্যান্ড্রয়েড নেটিভ হ্যাপটিক্স"</string>
     <string name="profile_settings_sub" formatted="false">"অ্যাপের পছন্দসমূহ ও অডিও অপশন"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"আপনার ব্রাউজারে অনুমোদন দিন। আপনি যেকোনো সময় সংযোগ বিচ্ছিন্ন করতে পারেন — পরিসংখ্যান লোকালি কাজ করতে থাকবে।"</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music, Tidal এবং কমিউনিটি আর্টওয়ার্কের আগে প্রথমে Spotify-এ খুঁজুন"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music এবং কমিউনিটি আর্টওয়ার্কের আগে প্রথমে Spotify-এ খুঁজুন"</string>
     <string name="player_audio_controls" formatted="false">"অডিও কন্ট্রোল"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"অনুরূপ গান অটোপ্লে করুন"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"ভারত"</string>
     <string name="player_intensity" formatted="false">"তীব্রতা"</string>
     <string name="profile_join_support" formatted="false">"সাপোর্টে যোগ দিন"</string>
-    <string name="set_sync_library_sub" formatted="false">"আপনার YT Music লাইব্রেরি LastWave-এর সাথে সিঙ্ক রাখুন"</string>
+    <string name="set_sync_library_sub" formatted="false">"আপনার YT Music লাইব্রেরি Undertone-এর সাথে সিঙ্ক রাখুন"</string>
     <string name="player_kick_cue_value_ms">"কিক কিউ +%1$s মিলিসেকেন্ড"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm শুধুমাত্র সাইন-ইন করা সেশনের মাধ্যমে স্ক্রবলিং অনুমোদন করে, এবং ব্রাউজার ছাড়া এটি পাওয়ার একমাত্র উপায় হলো আপনার পাসওয়ার্ড ব্যবহার করা। এটি HTTPS-এর মাধ্যমে সরাসরি Last.fm-এ একবারই পাঠানো হয় এবং কোথাও সংরক্ষণ করা হয় না।"</string>
     <string name="set_sync_retry" formatted="false">"সর্বশেষ প্রচেষ্টা ব্যর্থ হয়েছে — স্বয়ংক্রিয়ভাবে পুনরায় চেষ্টা করা হবে"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"মূল কণ্ঠের ফ্রেজিং · 300–3,200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • সম্ভাব্য মিল"</string>
     <string name="player_linked" formatted="false">"সংযুক্ত"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; লোকাল ডেটা</string>
     <string name="stats_import_hint">আপনার ListenBrainz-এর শোনার ইতিহাস সরাসরি লোকাল পরিসংখ্যানে ইম্পোর্ট করুন।</string>
     <string name="stats_empty">আপনার পরবর্তী শোনা গান থেকেই গল্পের শুরু</string>
-    <string name="stats_empty_local">LastWave-এ গান চালান, অথবা সেটিংস -&gt; স্ক্রবলার্স -&gt; ListenBrainz থেকে আপনার ListenBrainz ইতিহাস সংরক্ষণ করুন।</string>
+    <string name="stats_empty_local">Undertone-এ গান চালান, অথবা সেটিংস -&gt; স্ক্রবলার্স -&gt; ListenBrainz থেকে আপনার ListenBrainz ইতিহাস সংরক্ষণ করুন।</string>
     <string name="stats_empty_remote">এই সময়সীমার মধ্যে কোনো তারিখযুক্ত শোনার তথ্য নেই। সব সময় (All Time) নির্বাচন করে দেখুন অথবা অন্য কোনো উৎস বেছে নিন।</string>
     <string name="stats_timeline">শোনার টাইমলাইন</string>
     <string name="stats_bar_hint">মান দেখতে যেকোনো বারে ট্যাপ করুন</string>

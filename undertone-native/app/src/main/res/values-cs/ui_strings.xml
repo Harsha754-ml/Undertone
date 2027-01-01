@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android nativní hmaty"</string>
     <string name="profile_settings_sub" formatted="false">"Nastavení aplikace a možnosti zvuku"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Schválit ve svém prohlížeči. Kdykoliv se můžete odpojit — statistiky fungují lokálně."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Zeptejte se Spotify nejprve před Apple Music, Tidal a komunitní umělecká díla"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Zeptejte se Spotify nejprve před Apple Music a komunitní umělecká díla"</string>
     <string name="player_audio_controls" formatted="false">"Ovládání zvuku"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Automatické přehrávání podobných skladeb"</string>
@@ -193,7 +193,7 @@
     <string name="set_india" formatted="false">"Jižní Afrika"</string>
     <string name="player_intensity" formatted="false">"Intenzita"</string>
     <string name="profile_join_support" formatted="false">"Připojit se k podpoře"</string>
-    <string name="set_sync_library_sub" formatted="false">"Udržujte svou YT Music v synchronizaci s LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Udržujte svou YT Music v synchronizaci s Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm umožňuje pouze scrobbling přes podepsanou relaci a jediným způsobem, jak se dostat bez prohlížeče, je vaše heslo. Je odesláno jednou, přímo na Last.fm přes HTTPS a nikdy neuloženo."</string>
     <string name="set_sync_retry" formatted="false">"Poslední chyba - zkusí se znovu automaticky"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Místní data</string>
     <string name="stats_import_hint">Importujte vaše ListenBrainz naslouchá přímo do místních statistik.</string>
     <string name="stats_empty">Tvůj další poslech začíná příběh</string>
-    <string name="stats_empty_local">Přehrajte hudbu v LastWave, nebo uložte historii posluchače v Nastavení -&gt; Scrobblers -&gt; Poslouchat Brainz.</string>
+    <string name="stats_empty_local">Přehrajte hudbu v Undertone, nebo uložte historii posluchače v Nastavení -&gt; Scrobblers -&gt; Poslouchat Brainz.</string>
     <string name="stats_empty_remote">V tomto rozsahu nejsou žádné datované posluchače. Zkuste celý čas nebo vyberte jiný zdroj.</string>
     <string name="stats_timeline">Časová osa poslechu</string>
     <string name="stats_bar_hint">Klepnutím na lištu zobrazíte její hodnotu</string>

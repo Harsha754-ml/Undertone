@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"haptics natifs d'Android"</string>
     <string name="profile_settings_sub" formatted="false">"Préférences de l'application et options audio"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Approuver dans votre navigateur. Vous pouvez vous déconnecter à tout moment — les statistiques continuent de fonctionner localement."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Demandez d'abord à Spotify avant d'Apple Music, de Tidal et d'œuvres d'art communautaires"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Demandez d'abord à Spotify avant d'Apple Music et d'œuvres d'art communautaires"</string>
     <string name="player_audio_controls" formatted="false">"Contrôles audio"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Lecture automatique des chansons similaires"</string>
@@ -193,7 +193,7 @@
     <string name="set_india" formatted="false">"L'Inde"</string>
     <string name="player_intensity" formatted="false">"Intensité"</string>
     <string name="profile_join_support" formatted="false">"Rejoindre le support"</string>
-    <string name="set_sync_library_sub" formatted="false">"Gardez votre bibliothèque de musique YT synchronisée avec LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Gardez votre bibliothèque de musique YT synchronisée avec Undertone"</string>
     <string name="player_kick_cue_value_ms">"CUE KICK +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm n'autorise que le scrobbling à travers une session signée, et la seule façon d'en obtenir un sans navigateur est avec votre mot de passe. Il est envoyé une fois, directement sur Last.fm via HTTPS, et jamais stocké."</string>
     <string name="set_sync_retry" formatted="false">"Le dernier passe a échoué — recommencera automatiquement"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Données locales</string>
     <string name="stats_import_hint">Importez votre ListenBrainz directement dans les statistiques locales.</string>
     <string name="stats_empty">Votre prochaine écoute commence l\'histoire</string>
-    <string name="stats_empty_local">Jouez de la musique dans LastWave, ou enregistrez votre historique ListenBrainz dans Paramètres -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Jouez de la musique dans Undertone, ou enregistrez votre historique ListenBrainz dans Paramètres -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Il n\'y a pas d\'écoute datée dans cette plage. Essayez à tout moment ou choisissez une autre source.</string>
     <string name="stats_timeline">Chronologie d\'écoute</string>
     <string name="stats_bar_hint">Appuyez sur une barre pour voir sa valeur</string>

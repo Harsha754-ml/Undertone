@@ -246,7 +246,11 @@ android {
     val vivoOrigin = (project.findProperty("vivoOrigin") as? String)?.toBoolean() == true
 
     defaultConfig {
-        applicationId = if (vivoOrigin) "com.tencent.qqmusic" else "dev.undertone.player"
+        applicationId = when {
+            project.findProperty("setupPreview") == "true" -> "dev.undertone.player.setup"
+            vivoOrigin -> "com.tencent.qqmusic"
+            else -> "dev.undertone.player"
+        }
         buildConfigField("boolean", "VIVO_ORIGIN", vivoOrigin.toString())
         buildConfigField("boolean", "ANDROID_TV", androidTv.toString())
         // Sentry is disabled by default in Undertone. Set SENTRY_DSN to opt in.
@@ -254,8 +258,8 @@ android {
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
         minSdk = (project.findProperty("minSdk") as? String)?.toIntOrNull() ?: if (androidTv) 28 else 29
         targetSdk = 35
-        versionCode = (project.findProperty("versionCodeOverride")?.toString()?.toIntOrNull() ?: 10004)
-        versionName = (project.findProperty("versionNameOverride")?.toString() ?: "1.0.0")
+        versionCode = (project.findProperty("versionCodeOverride")?.toString()?.toIntOrNull() ?: 1000006)
+        versionName = (project.findProperty("versionNameOverride")?.toString() ?: "1.1.0")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         (project.findProperty("targetAbis") as? String)?.let { prop ->
@@ -404,6 +408,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
         prefab = true
     }
     externalNativeBuild {
@@ -432,12 +437,12 @@ android {
     if (androidTv) {
         sourceSets {
             getByName("main") {
-                java.srcDir("src/tv/java")
-                res.srcDir("src/tv/res")
+                java.srcDir("../tv/main/java")
+                res.srcDir("../tv/main/res")
             }
-            getByName("test").java.srcDir("src/testTv/java")
+            getByName("test").java.srcDir("../tv/test/java")
             listOf("debug", "release", "rawRelease").forEach { name ->
-                getByName(name).manifest.srcFile("src/tv/AndroidManifest.xml")
+                getByName(name).manifest.srcFile("../tv/main/AndroidManifest.xml")
             }
         }
     }
@@ -512,6 +517,8 @@ dependencies {
 
     implementation(libs.datastore.preferences)
     implementation(libs.coil.compose)
+    implementation(libs.coil.gif)
+    implementation(libs.coil.svg)
     // Lyrics sync uses the in-house reference implementation
     // (mirrors Metrolist/SimpMusic start-based active-index + per-frame
     // position, no external karaoke canvas). No gradle lyrics library.
@@ -531,6 +538,9 @@ dependencies {
     // Segmented provider-module path: DASH chunk source + CDM decryption.
     // Pinned to the same 1.9.0 line as exoplayer/hls to match 16 KB FFmpeg.
     implementation("androidx.media3:media3-exoplayer-dash:1.9.0")
+    // Karaoke clips: puts the canvas, the drawn lyrics and the song's sound into one video.
+    implementation("androidx.media3:media3-transformer:1.9.0")
+    implementation("androidx.media3:media3-effect:1.9.0")
     // MediaBrowserServiceCompat/MediaSessionCompat bridge used by Android
     // Auto to browse the LastWave library and control the same player.
     implementation("androidx.media:media:1.7.0")
@@ -564,6 +574,8 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.18")
     testImplementation("io.mockk:mockk:1.13.10")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.1")
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
@@ -595,9 +607,15 @@ configurations.all {
 }
 
 tasks.withType<Test> {
+    // SoundMarketTest reads them, so a cached result only holds for the same ones.
+    inputs.property("soundModules", System.getenv("SOUND_MODULES_REVISION").orEmpty())
     systemProperty("robolectric.dependency.repo.url", "https://repo.maven.apache.org/maven2")
     maxHeapSize = "2048m"
     if (System.getenv("CI") != null) {
+        // One test JVM kept ~3 of 32 CI cores busy for the whole test run.
+        // A quarter of the cores leaves memory headroom for Robolectric forks
+        // and stays at 1 fork on 4-vCPU fallback runners.
+        maxParallelForks = (Runtime.getRuntime().availableProcessors() / 4).coerceAtLeast(1)
         javaLauncher.set(project.extensions.getByType<org.gradle.jvm.toolchain.JavaToolchainService>().launcherFor {
             languageVersion.set(org.gradle.jvm.toolchain.JavaLanguageVersion.of(System.getenv("TEST_JAVA_VERSION") ?: "17"))
         })
@@ -636,7 +654,7 @@ sentry {
     includeSourceContext.set(sentryDsnEnabled && sentryToken != null)
     uploadNativeSymbols.set(sentryDsnEnabled && sentryToken != null)
     if (androidTv) {
-        additionalSourceDirsForSourceContext.set(setOf("src/tv/java"))
+        additionalSourceDirsForSourceContext.set(setOf("../tv/main/java"))
     }
     autoInstallation { enabled.set(false) }
     tracingInstrumentation {

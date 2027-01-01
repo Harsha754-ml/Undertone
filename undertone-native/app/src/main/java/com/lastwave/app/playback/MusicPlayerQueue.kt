@@ -603,6 +603,7 @@ internal fun MusicPlayer.takeOverPlayback(index: Int, expectedMediaId: String, h
             player.seekToDefaultPosition(index)
         }
         resetRenderWatchdog()
+        reclaimUsbBeforePlay()
         if (player.playbackState == Player.STATE_IDLE) {
             PlaybackStartupLog.prepareStart()
             player.prepare()
@@ -697,6 +698,7 @@ internal fun MusicPlayer.resolveAndPlayQueueItem(index: Int, heldPositionMs: Lon
             it.copy(
                 current = track,
                 currentIndex = index,
+                currentQueueEntryId = player.getMediaItemAt(index).manualQueueId(),
                 positionMs = heldPositionMs ?: 0L,
                 bufferedPositionMs = 0L,
                 durationMs = track.durationMs ?: findKnownDuration(track) ?: 0L,

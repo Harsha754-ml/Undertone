@@ -294,8 +294,8 @@ object Md3SchemeBuilder {
         @Suppress("UNUSED_PARAMETER") liquidGlass: Boolean = false,
         useLegacyColors: Boolean = false,
     ): ColorScheme {
-        val brandLime = Color(0xFFC9FB00)
-        val darkTeal = Color(0xFF012226)
+        val brandLime = Color(0xFFDCECCF)
+        val darkTeal = Color(0xFF1C2722)
         val deepTeal = Color(0xFF01181B)
 
         val backgroundCol = if (amoled) Color.Black else deepTeal
@@ -350,8 +350,8 @@ object Md3SchemeBuilder {
      * LastWave Signature Light Scheme built around the official app logo colors.
      */
     fun buildLastWaveLightScheme(@Suppress("UNUSED_PARAMETER") liquidGlass: Boolean = false): ColorScheme {
-        val brandLime = Color(0xFFC9FB00)
-        val darkTeal = Color(0xFF012226)
+        val brandLime = Color(0xFFDCECCF)
+        val darkTeal = Color(0xFF1C2722)
 
         return lightColorScheme(
             primary = Color(0xFF486300),

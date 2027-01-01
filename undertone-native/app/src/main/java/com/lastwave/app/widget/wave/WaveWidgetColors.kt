@@ -25,7 +25,7 @@ data class WaveWidgetColors(
                 }.getOrNull()
                 if (accent != null && background != null) return derive(accent, dark, background)
             }
-            return derive(if (dark) 0xFFC9FB00.toInt() else 0xFF00666D.toInt(), dark)
+            return derive(if (dark) 0xFFDCECCF.toInt() else 0xFF1C2722.toInt(), dark)
         }
 
         fun derive(swatch: Int, dark: Boolean, preferredBackground: Int? = null): WaveWidgetColors {
@@ -90,6 +90,13 @@ internal object WaveColorMath {
             (green(first) * inverse + green(second) * weight).toInt(),
             (blue(first) * inverse + blue(second) * weight).toInt(),
         )
+    }
+
+    /** Lightens a dark cover color just enough to stand out on [background]. */
+    fun readableOn(color: Int, background: Int): Int {
+        var readable = color
+        while (contrastRatio(readable, background) < 4.5) readable = mix(readable, 0xFFFFFFFF.toInt(), 0.12f)
+        return readable
     }
 
     fun ensureSaturation(color: Int, minimumSpread: Int): Int {

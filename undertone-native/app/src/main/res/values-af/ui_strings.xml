@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android inheemse haptics"</string>
     <string name="profile_settings_sub" formatted="false">"Toepassingsvoorkeure en oudio-opsies"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Keur in jou blaaier goed. Jy kan enige tyd ontkoppel - Statistieke werk steeds plaaslik."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Vra eers vir Spotify, voor Apple Music, Tidal en gemeenskapkunswerk"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Vra eers vir Spotify, voor Apple Music en gemeenskapkunswerk"</string>
     <string name="player_audio_controls" formatted="false">"Oudiokontroles"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Speel soortgelyke liedjies outomaties"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"Indië"</string>
     <string name="player_intensity" formatted="false">"Intensiteit"</string>
     <string name="profile_join_support" formatted="false">"Sluit aan by ondersteuning"</string>
-    <string name="set_sync_library_sub" formatted="false">"Hou jou YT Musiek-biblioteek gesinchroniseer met LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Hou jou YT Musiek-biblioteek gesinchroniseer met Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm laat slegs deur 'n getekende sessie scrobbling toe, en die enigste manier om een sonder 'n blaaier te kry, is met jou wagwoord. Dit word een keer, direk na Last.fm oor HTTPS gestuur, en nooit gestoor nie."</string>
     <string name="set_sync_retry" formatted="false">"Laaste slaag misluk – sal outomaties weer probeer"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Lead vokale frasering · 300–3 200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • waarskynlik ooreenstem"</string>
     <string name="player_linked" formatted="false">"Gekoppel"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Plaaslike data</string>
     <string name="stats_import_hint">Voer jou ListenBrainz luister direk in plaaslike statistieke in.</string>
     <string name="stats_empty">Jou volgende luister begin die storie</string>
-    <string name="stats_empty_local">Speel musiek in LastWave, of stoor jou ListenBrainz-geskiedenis van Instellings -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Speel musiek in Undertone, of stoor jou ListenBrainz-geskiedenis van Instellings -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Daar is geen gedateerde luister in hierdie reeks nie. Probeer All Time of kies \'n ander bron.</string>
     <string name="stats_timeline">Luister tydlyn</string>
     <string name="stats_bar_hint">Tik \'n balk om die waarde daarvan te sien</string>

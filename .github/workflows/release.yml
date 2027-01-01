@@ -8,7 +8,7 @@ on:
       target_abis:
         description: "Comma-separated ABIs to bundle (e.g. arm64-v8a,armeabi-v7a or arm64-v8a,armeabi-v7a,x86,x86_64)"
         required: false
-        default: "arm64-v8a,armeabi-v7a"
+        default: "arm64-v8a,armeabi-v7a,x86,x86_64"
 
 permissions:
   contents: write
@@ -38,7 +38,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          VERSION="1.0.${GITHUB_RUN_NUMBER}"
+          VERSION="$(grep -oE 'versionName\s*=\s*\(.*"[^"]+"' undertone-native/app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')"
+          VERSION="${VERSION:-1.1.0}"
           TAG="v${VERSION}"
           VERSION_CODE="$((1000000 + GITHUB_RUN_NUMBER))"
           if gh release view "$TAG" >/dev/null 2>&1; then
@@ -113,7 +114,7 @@ jobs:
           RELEASE_KEY_PASSWORD: ${{ secrets.UNDERTONE_KEY_PASSWORD }}
           VERSION_CODE: ${{ steps.meta.outputs.version_code }}
           VERSION: ${{ steps.meta.outputs.version }}
-          TARGET_ABIS: ${{ inputs.target_abis || 'arm64-v8a,armeabi-v7a' }}
+          TARGET_ABIS: ${{ inputs.target_abis || 'arm64-v8a,armeabi-v7a,x86,x86_64' }}
         run: |
           set -euo pipefail
           ABI_ARG=()

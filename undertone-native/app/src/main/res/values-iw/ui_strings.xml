@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"הפטיקה מקורית של אנדרואיד"</string>
     <string name="profile_settings_sub" formatted="false">"העדפות אפליקציה ואפשרויות שמע"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"אשר בדפדפן שלך. אתה יכול להתנתק בכל עת - הנתונים הסטטיסטיים ממשיכים לעבוד באופן מקומי."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"שאל את Spotify תחילה, לפני יצירות אמנות של Apple Music, Tidal וקהילה"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"שאל את Spotify תחילה, לפני יצירות אמנות של Apple Music וקהילה"</string>
     <string name="player_audio_controls" formatted="false">"בקרות אודיו"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"הפעלה אוטומטית של שירים דומים"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"הודו"</string>
     <string name="player_intensity" formatted="false">"אינטנסיביות"</string>
     <string name="profile_join_support" formatted="false">"הצטרף לתמיכה"</string>
-    <string name="set_sync_library_sub" formatted="false">"שמור את ספריית YT Music שלך מסונכרנת עם LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"שמור את ספריית YT Music שלך מסונכרנת עם Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm מאפשר רק סרבול דרך סשן חתום, והדרך היחידה להשיג אחד ללא דפדפן היא באמצעות הסיסמה שלך. הוא נשלח פעם אחת, ישירות אל Last.fm באמצעות HTTPS, ולעולם לא מאוחסן."</string>
     <string name="set_sync_retry" formatted="false">"המעבר האחרון נכשל - ינסה שוב אוטומטית"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"ניסוח ווקאלי מוביל · 300–3,200 הרץ"</string>
     <string name="player_likely_match" formatted="false">" • התאמה סביר"</string>
     <string name="player_linked" formatted="false">"מקושר"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; נתונים מקומיים</string>
     <string name="stats_import_hint">ייבא את האזנות ListenBrainz שלך ישירות לסטטיסטיקה מקומית.</string>
     <string name="stats_empty">ההאזנה הבאה שלך מתחילה את הסיפור</string>
-    <string name="stats_empty_local">הפעל מוזיקה ב-LastWave, או שמור את היסטוריית ListenBrainz שלך מהגדרות -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">הפעל מוזיקה ב-Undertone, או שמור את היסטוריית ListenBrainz שלך מהגדרות -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">אין האזנות מתארכות בטווח הזה. נסה את כל הזמנים או בחר מקור אחר.</string>
     <string name="stats_timeline">ציר זמן האזנה</string>
     <string name="stats_bar_hint">הקש על פס כדי לראות את ערכו</string>

@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android naturlig haptikk"</string>
     <string name="profile_settings_sub" formatted="false">"App-innstillinger og lydalternativer"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Godkjenn i nettleseren. Du kan koble fra når som helst - Statistikk holder fungere lokalt."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Spør Spotify først, før Apple Music, Tidal og samfunnskart"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Spør Spotify først, før Apple Music og samfunnskart"</string>
     <string name="player_audio_controls" formatted="false">"Audiokontroller"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Autokjør lignende sanger"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"India"</string>
     <string name="player_intensity" formatted="false">"Intensitet"</string>
     <string name="profile_join_support" formatted="false">"Bli med brukerstøtte"</string>
-    <string name="set_sync_library_sub" formatted="false">"Hold YT musikkbiblioteket ditt synkronisert med LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Hold YT musikkbiblioteket ditt synkronisert med Undertone"</string>
     <string name="player_kick_cue_value_ms">"KIKK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm tillater bare scrobbling gjennom en signert økt, og den eneste måten å få tak i en nettleser uten passordet. Den sendes en gang, direkte til Last.fm over HTTPS, og er aldri stor."</string>
     <string name="set_sync_retry" formatted="false">"Siste passasje feilet - vil forsøke på nytt automatisk"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Lead vokal frasing · 300-3200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • sannsynlig samsvar"</string>
     <string name="player_linked" formatted="false">"Koblet"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Lokale data</string>
     <string name="stats_import_hint">Importer dine ListenBrainz direkte til lokale stater.</string>
     <string name="stats_empty">Din neste høre starter historien</string>
-    <string name="stats_empty_local">Spill musikk i LastWave, eller lagre ListenBrainz historie fra Innstillinger -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Spill musikk i Undertone, eller lagre ListenBrainz historie fra Innstillinger -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Det er ingen daterte lytter i dette området. Prøv hele tiden eller velg en annen kilde.</string>
     <string name="stats_timeline">Lytter tidslinjen</string>
     <string name="stats_bar_hint">Trykk på en søyle for å se verdien</string>

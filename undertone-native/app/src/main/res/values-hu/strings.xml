@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">LastWave Lejátszó</string>
+    <string name="widget_name">Undertone Lejátszó</string>
     <string name="widget_description">Borítókép, számadatok és lejátszásvezérlők minden médiaalkalmazáshoz</string>
-    <string name="widget_obsidian_name">LastWave Obszidián üveg</string>
-    <string name="widget_obsidian_description">Matt obszidián üveg lejátszó áttetsző mélységgel és kristály szegéllyel</string>
     <!-- Wave home-screen widgets -->
-    <string name="wave_widget_strip_name">LastWave Sáv · 3×1–4×1</string>
+    <string name="wave_widget_strip_name">Undertone Sáv · 3×1–4×1</string>
     <string name="wave_widget_strip_description">Teljes borítós lejátszó kedvelés, előző, lejátszás, következő és keverés gombokkal; 3×1 és 4×1 között átméretezhető</string>
-    <string name="wave_widget_glass_name">LastWave Üveg · 2×2</string>
+    <string name="wave_widget_glass_name">Undertone Üveg · 2×2</string>
     <string name="wave_widget_glass_description">Rögzített négyzet alakú üveg lejátszó a borító színeivel, folyamatjelzővel és lejátszásvezérlőkkel</string>
-    <string name="wave_widget_circular_name">LastWave Kör alakú hullám · 2×2</string>
+    <string name="wave_widget_circular_name">Undertone Kör alakú hullám · 2×2</string>
     <string name="wave_widget_circular_description">Rögzített kör alakú borító hullámgyűrűvel, valamint előző, lejátszás és következő vezérlőkkel</string>
-    <string name="wave_widget_library_name">LastWave Könyvtár rács</string>
+    <string name="wave_widget_library_name">Undertone Könyvtár rács</string>
     <string name="wave_widget_library_description">Most szóló szám, négy legutóbbi dal és gyorselérés; 3×2 és 4×2 között átméretezhető</string>
     <string name="wave_widget_recently_played">Nemrég lejátszott</string>
     <string name="wave_widget_coming_next">Következő</string>
@@ -36,7 +34,7 @@
     <string name="wave_widget_playlist_recent">Legutóbbi</string>
     <string name="wave_widget_playlist_most_played">Legtöbbet játszott</string>
     <string name="wave_widget_preview_title">Éjféli áramlat</string>
-    <string name="wave_widget_preview_artist">LastWave Rádió</string>
+    <string name="wave_widget_preview_artist">Undertone Rádió</string>
     <string name="wave_widget_preview_next_one">Utófény &#183; Lumen</string>
     <string name="wave_widget_preview_next_two">Apály &#183; Noktürn</string>
     <string name="wave_widget_preview_next_three">Jelvirágzás &#183; Ív</string>
@@ -49,7 +47,7 @@
     <string name="update_available">Frissítés érhető el</string>
     <string name="update">Frissítés</string>
     <string name="dismiss_update">Frissítés elvetése</string>
-    <string name="update_ready_to_install">A LastWave v%1$s telepítésre kész</string>
+    <string name="update_ready_to_install">A Undertone v%1$s telepítésre kész</string>
     <!-- Settings -->
     <string name="settings">Beállítások</string>
     <string name="settings_section_language">Nyelv</string>
@@ -102,12 +100,12 @@
     <string name="app_icon_default">Alapértelmezett</string>
     <string name="app_icon_default_sub">Eredeti Electric Lime &amp; Obsidian Teal</string>
     <string name="app_icon_desktop">Asztali</string>
-    <string name="app_icon_desktop_sub">LastWave Desktop Player kiadás</string>
+    <string name="app_icon_desktop_sub">Undertone Desktop Player kiadás</string>
     <string name="app_icon_white">Tiszta fehér</string>
     <string name="app_icon_white_sub">Fehér logó fekete csíkokkal</string>
     <string name="app_icon_black">Obszidián fekete</string>
     <string name="app_icon_black_sub">Fekete logó fehér csíkokkal</string>
-    <string name="settings_lastwave_theme">LastWave egyedi téma</string>
+    <string name="settings_lastwave_theme">Undertone egyedi téma</string>
     <string name="settings_lastwave_theme_sub">Egyedi logó-színpaletta • Electric Lime &amp; Obsidian Teal</string>
     <string name="settings_amoled">AMOLED mód</string>
     <string name="settings_amoled_sub">Tiszta fekete háttér (csak sötét módban)</string>
@@ -192,7 +190,7 @@
     <string name="settings_studio_clarity_on">Kristálytiszta, nyitott hangzás • légies részletek • mély, tiszta szeparáció</string>
     <string name="settings_studio_clarity_off">Eredeti, módosítatlan kimenet</string>
     <string name="settings_canvas_enabled">Animált album-Canvas</string>
-    <string name="settings_canvas_enabled_sub">Mozgó borítóhurok streamelése az Apple Music, a Tidal és a közösség forrásaiból</string>
+    <string name="settings_canvas_enabled_sub">Mozgó borítóhurok streamelése az Apple Music és a közösség forrásaiból</string>
     <string name="settings_canvas_full_bleed">Teljes képernyős borító</string>
     <string name="settings_canvas_full_bleed_sub">Teljes képernyős, szélétől széléig tartó borító statikus és animált számokhoz</string>
     <string name="settings_canvas_gradient_blur">Átmenetes elmosás a Canvasen</string>
@@ -219,7 +217,7 @@
     <string name="settings_keep_lyrics_screen_awake">Képernyő ébren tartása dalszövegnél</string>
     <string name="settings_keep_lyrics_screen_awake_desc">A képernyő kikapcsolásának megakadályozása dalszöveg olvasása közben</string>
     <string name="settings_stop_on_recents">Lejátszás leállítása elhúzáskor</string>
-    <string name="settings_stop_on_recents_on">A LastWave eltávolítása az előzményekből leállítja a lejátszást</string>
+    <string name="settings_stop_on_recents_on">A Undertone eltávolítása az előzményekből leállítja a lejátszást</string>
     <string name="settings_stop_on_recents_off">A lejátszás folytatódik a háttérben az előzményekből való kilépés után is</string>
     <string name="settings_pause_on_zero_volume">Lejátszás szüneteltetése 0 hangerőnél</string>
     <string name="settings_pause_on_zero_volume_desc">A lejátszás automatikus szüneteltetése, amikor a médiahangerő eléri a 0-t</string>
@@ -254,7 +252,7 @@
     <string name="storage_cache_last_cleared">Utoljára törölve: %1$s • %2$s felszabadítva</string>
     <string name="storage_cache_limit">Gyorsítótár méretkorlátja</string>
     <string name="storage_cache_limit_summary">Kiválasztott gyorsítótár-korlát: %1$s • Elérhető maximum: %2$s. A legrégebbi gyorsítótárazott elemek szükség szerint törlődnek; a letöltések kivételt képeznek.</string>
-    <string name="storage_quality_note">Mobilneten a borítók kisebb előnézeti képeket használnak. Ha egy nagy felbontású borító már a gyorsítótárban van, a LastWave újbóli letöltés nélkül használja azt.</string>
+    <string name="storage_quality_note">Mobilneten a borítók kisebb előnézeti képeket használnak. Ha egy nagy felbontású borító már a gyorsítótárban van, a Undertone újbóli letöltés nélkül használja azt.</string>
     <string name="storage_clear_cache">Gyorsítótár törlése</string>
     <string name="storage_clear_cache_title">Törlöd a gyorsítótárazott borítókat és hangfájlokat?</string>
     <string name="storage_clear_cache_message">Ez eltávolítja a gyorsítótárazott borítókat és a streamelt hanganyagokat. A letöltött zenék az eszközön maradnak.</string>
@@ -484,7 +482,7 @@
     <string name="dialog_clear_all_text">Ez eltávolítja a hitelesítő adataidat, a lejátszási listáidat, a letöltött dalokat és a gyorsítótárazott adatokat. Ez nem vonható vissza.</string>
     <string name="dialog_clear_all_confirm">Minden törlése</string>
     <string name="dialog_disconnect_yt_title">YouTube Music leválasztása?</string>
-    <string name="dialog_disconnect_yt_text">A fiókodba már tükrözött lejátszási listák ott maradnak, de a LastWave leállítja a szinkronizálást és elfelejti a kapcsolatot.</string>
+    <string name="dialog_disconnect_yt_text">A fiókodba már tükrözött lejátszási listák ott maradnak, de a Undertone leállítja a szinkronizálást és elfelejti a kapcsolatot.</string>
     <string name="dialog_logout_title">Kijelentkezés a Last.fm-ből?</string>
     <string name="dialog_logout_text">A lejátszási listáid és a gyorsítótárazott adatok megmaradnak.</string>
     <!-- Settings Search -->
@@ -682,7 +680,6 @@
     <string name="artist_sort_recent">Legutóbbi</string>
     <string name="artist_sort_known">Dalok, amiket ismerek</string>
     <string name="pl_filter_all">Mind</string>
-    <string name="pl_filter_generated">Generált</string>
     <string name="pl_filter_ytmusic">YT zene</string>
     <string name="pl_filter_spotify">Spotify</string>
     <string name="pl_filter_imported">Importált</string>
@@ -720,7 +717,7 @@
     <string name="menu_start_mix_short">Indítson el egy mixet</string>
     <string name="menu_audio_details">Hangrészletek</string>
     <string name="menu_cast_short">Szereplők</string>
-    <string name="settings_jam_title">LastWave Jam</string>
+    <string name="settings_jam_title">Undertone Jam</string>
     <string name="settings_jam_sub">Hallgassa meg együtt valós időben \u2022 Host vagy csatlakozzon kóddal</string>
     <!-- Playlists screen -->
     <string name="pl_sort_newest">Először a legújabb</string>
@@ -991,7 +988,7 @@
     <string name="set_lfm_disc_title">Az Last.fm leválasztása?</string>
     <string name="set_lfm_disc_text">A globális scrobblek szünetelnek. A statisztika átvált a helyi hallgatási előzményekre – semmi sem törlődik.</string>
     <string name="set_lfm_disc_btn">Leválasztás</string>
-    <string name="set_about_title">LastWave</string>
+    <string name="set_about_title">Undertone</string>
     <string name="set_color_title">Egyedi szín</string>
     <string name="set_hue">Hue</string>
     <string name="set_sat">Telítettség</string>
@@ -1000,7 +997,7 @@
     <string name="set_eq_enable">Engedélyezze az Equalizert</string>
     <string name="set_eq_custom">Egyedi</string>
     <string name="set_yt_channel">YouTube csatorna</string>
-    <string name="set_yt_channel_sub">Válassza ki, hogy az &amp; előzményei közül melyik csatorna könyvtárát használja az LastWave</string>
+    <string name="set_yt_channel_sub">Válassza ki, hogy az &amp; előzményei közül melyik csatorna könyvtárát használja az Undertone</string>
     <string name="set_yt_loading">Csatornák betöltése…</string>
     <string name="set_yt_empty_title">Nem található csatorna</string>
     <string name="set_yt_empty_sub">Ellenőrizze a kapcsolatot, majd próbálja újra.</string>
@@ -1038,11 +1035,11 @@
     <string name="set_usb_old">Android 10 vagy újabb verzió szükséges</string>
     <string name="set_usb_on">Az usbdevfs irányítása az DAC-re • A Bit-Perfect automatikusan bekapcsolja ezt</string>
     <string name="set_usb_off">Ki • USB DAC és Bit-Perfect (vagy ez a kapcsoló) szükséges</string>
-    <string name="set_yt_hist_on">• Az LastWave alkalmazásban hallgatott dalok, beleértve a veszteségmentes &amp; letöltéseket, megjelennek az YouTube Music előzményeiben</string>
-    <string name="set_yt_hist_off">Ki • Az LastWave-ben történő hallgatás kimarad az YouTube Music előzményeiből</string>
+    <string name="set_yt_hist_on">• Az Undertone alkalmazásban hallgatott dalok, beleértve a veszteségmentes &amp; letöltéseket, megjelennek az YouTube Music előzményeiben</string>
+    <string name="set_yt_hist_off">Ki • Az Undertone-ben történő hallgatás kimarad az YouTube Music előzményeiből</string>
     <string name="set_discord_title">Discord gazdag jelenlét</string>
     <string name="set_discord_on">A számon • a minőség és a borító megjelenik Discord profilján</string>
-    <string name="set_discord_off">Ki • Az LastWave az Discord profilon kívül marad</string>
+    <string name="set_discord_off">Ki • Az Undertone az Discord profilon kívül marad</string>
     <string name="set_discord_paused_title">Megjelenítés szüneteltetéskor</string>
     <string name="set_discord_paused_on">Be • A szüneteltetett kártya legfeljebb 10 percig működik</string>
     <string name="set_discord_paused_off">Ki • a kártya törlődik, amint szünetet tart</string>
@@ -1071,9 +1068,9 @@
     <string name="toast_sync_fail">A lejátszási lista szinkronizálása nem sikerült: %1$s</string>
     <string name="toast_synced">Szinkronizált %1$d lejátszási lista(k) a helyi JSON-ból</string>
     <string name="toast_restored">%1$d lejátszási lista(k) visszaállítva(k)%2$s</string>
-    <string name="toast_newer_backup">Ez a biztonsági mentés az LastWave újabb verziójával készült</string>
-    <string name="toast_not_backup">Ez a fájl nem úgy néz ki, mint egy LastWave biztonsági másolat</string>
-    <string name="toast_not_json">Ez nem egy LastWave biztonsági másolat vagy lejátszási lista JSON</string>
+    <string name="toast_newer_backup">Ez a biztonsági mentés az Undertone újabb verziójával készült</string>
+    <string name="toast_not_backup">Ez a fájl nem úgy néz ki, mint egy Undertone biztonsági másolat</string>
+    <string name="toast_not_json">Ez nem egy Undertone biztonsági másolat vagy lejátszási lista JSON</string>
     <string name="toast_empty_file">A kiválasztott fájl üres vagy olvashatatlan</string>
     <string name="toast_restore_fail">A visszaállítás sikertelen: %1$s</string>
     <string name="toast_restore_read">Olvasási hiba visszaállítása: %1$s</string>
@@ -1317,7 +1314,7 @@
     <string name="lyshare_color_white">fehér</string>
     <string name="lyshare_color_black">Fekete</string>
     <string name="lyshare_color_accent">Akcent</string>
-    <string name="lyshare_color_brand">LastWave mész</string>
+    <string name="lyshare_color_brand">Undertone mész</string>
     <string name="lyshare_accessibility_line_selected">Kijelölve, %2$d/%1$d sora</string>
     <string name="lyshare_accessibility_line_unselected">%2$d/%1$d sor</string>
     <!-- Remaining screen strings -->
@@ -1438,8 +1435,8 @@
     <string name="autoeq_gain_label">Erősítés (dB)</string>
     <string name="autoeq_q_label">K</string>
     <string name="signal_label_autoeq">AutoEQ</string>
-    <string name="signal_detail_autoeq">LastWave által alkalmazott korrekció (módosítja a mintákat, az Android keverő továbbra is megkerülve)</string>
-    <string name="signal_verdict_direct_eq">Android keverő megkerülve. Az LastWave alkalmazza az AutoEQ korrekciót, majd a minták egyenesen a HAL-ba kerülnek.</string>
+    <string name="signal_detail_autoeq">Undertone által alkalmazott korrekció (módosítja a mintákat, az Android keverő továbbra is megkerülve)</string>
+    <string name="signal_verdict_direct_eq">Android keverő megkerülve. Az Undertone alkalmazza az AutoEQ korrekciót, majd a minták egyenesen a HAL-ba kerülnek.</string>
     <string name="signal_direct_eq">DIRECT + EQ</string>
     <!-- Recommendations -->
     <string name="settings_section_recommendations">Ajánlások</string>
@@ -1464,7 +1461,7 @@
     <string name="recognize_identifying">Azonosítás…</string>
     <string name="recognize_cancel">Mégse</string>
     <string name="recognize_close">Bezárás</string>
-    <string name="recognize_search">Keresés LastWave-ben</string>
+    <string name="recognize_search">Keresés Undertone-ben</string>
     <string name="recognize_error_playback">Ezt a dalt nem lehetett megnyitni. Ellenőrizze a kapcsolatot, és próbálja újra.</string>
     <string name="recognize_retry">Próbáld újra</string>
     <string name="recognize_open_settings">Nyissa meg a beállításokat</string>

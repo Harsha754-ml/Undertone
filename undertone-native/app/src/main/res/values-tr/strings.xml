@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">LastWave Oynatıcı</string>
+    <string name="widget_name">Undertone Oynatıcı</string>
     <string name="widget_description">Tüm medya uygulamaları için kapak, parça bilgisi ve oynatma kontrolleri</string>
-    <string name="widget_obsidian_name">LastWave Obsidiyen Cam</string>
-    <string name="widget_obsidian_description">Yarı saydam derinlikli ve kristal çerçeveli buzlu obsidyen cam oynatıcı</string>
     <!-- Wave home-screen widgets -->
-    <string name="wave_widget_strip_name">LastWave Şerit · 3×1–4×1</string>
+    <string name="wave_widget_strip_name">Undertone Şerit · 3×1–4×1</string>
     <string name="wave_widget_strip_description">Beğen, önceki, oynat, sonraki ve karıştır düğmeli tam kapaklı oynatıcı; 3×1 ile 4×1 arasında boyutlandırın</string>
-    <string name="wave_widget_glass_name">LastWave Cam · 2×2</string>
+    <string name="wave_widget_glass_name">Undertone Cam · 2×2</string>
     <string name="wave_widget_glass_description">Kapak renkleri, ilerleme çubuğu ve oynatma kontrolleri sunan sabit kare cam oynatıcı</string>
-    <string name="wave_widget_circular_name">LastWave Dairesel Dalga · 2×2</string>
+    <string name="wave_widget_circular_name">Undertone Dairesel Dalga · 2×2</string>
     <string name="wave_widget_circular_description">Dalga halkalı ve önceki, oynat, sonraki kontrollü sabit dairesel kapak</string>
-    <string name="wave_widget_library_name">LastWave Kitaplık Izgarası</string>
+    <string name="wave_widget_library_name">Undertone Kitaplık Izgarası</string>
     <string name="wave_widget_library_description">Şimdi çalınan, son dört parça ve hızlı erişim; 3×2 ile 4×2 arasında boyutlandırın</string>
     <string name="wave_widget_recently_played">Son çalınanlar</string>
     <string name="wave_widget_coming_next">Sıradaki</string>
@@ -36,7 +34,7 @@
     <string name="wave_widget_playlist_recent">Son çalınanlar</string>
     <string name="wave_widget_playlist_most_played">En çok çalınanlar</string>
     <string name="wave_widget_preview_title">Gece Akıntısı</string>
-    <string name="wave_widget_preview_artist">LastWave Radyo</string>
+    <string name="wave_widget_preview_artist">Undertone Radyo</string>
     <string name="wave_widget_preview_next_one">Alacakaranlık &#183; Lumen</string>
     <string name="wave_widget_preview_next_two">Çekilme &#183; Nocturne</string>
     <string name="wave_widget_preview_next_three">Sinyal Çiçeği &#183; Arc</string>
@@ -49,7 +47,7 @@
     <string name="update_available">Güncelleme Mevcut</string>
     <string name="update">Güncelle</string>
     <string name="dismiss_update">Güncellemeyi kapat</string>
-    <string name="update_ready_to_install">LastWave v%1$s kurulmaya hazır</string>
+    <string name="update_ready_to_install">Undertone v%1$s kurulmaya hazır</string>
     <!-- Settings -->
     <string name="settings">Ayarlar</string>
     <string name="settings_section_language">Dil</string>
@@ -102,12 +100,12 @@
     <string name="app_icon_default">Varsayılan</string>
     <string name="app_icon_default_sub">Orijinal Elektrik Limonu &amp; Obsidiyen Petrol</string>
     <string name="app_icon_desktop">Masaüstü</string>
-    <string name="app_icon_desktop_sub">LastWave Masaüstü Oynatıcı sürümü</string>
+    <string name="app_icon_desktop_sub">Undertone Masaüstü Oynatıcı sürümü</string>
     <string name="app_icon_white">Saf Beyaz</string>
     <string name="app_icon_white_sub">Siyah şerit çizgili beyaz logo</string>
     <string name="app_icon_black">Obsidiyen Siyah</string>
     <string name="app_icon_black_sub">Beyaz şerit çizgili siyah logo</string>
-    <string name="settings_lastwave_theme">LastWave İmza Teması</string>
+    <string name="settings_lastwave_theme">Undertone İmza Teması</string>
     <string name="settings_lastwave_theme_sub">Özel logo paleti • Elektrik Limonu &amp; Obsidiyen Petrol</string>
     <string name="settings_amoled">AMOLED Modu</string>
     <string name="settings_amoled_sub">Saf siyah arka plan (yalnızca Koyu modda)</string>
@@ -192,7 +190,7 @@
     <string name="settings_studio_clarity_on">Kristal netliğinde açık ses • havadar detay • derin temiz ayrım</string>
     <string name="settings_studio_clarity_off">Orijinal işlenmemiş çıkış</string>
     <string name="settings_canvas_enabled">Hareketli Albüm Canvas</string>
-    <string name="settings_canvas_enabled_sub">Apple Music, Tidal ve topluluktan hareketli kapak döngüleri aktar</string>
+    <string name="settings_canvas_enabled_sub">Apple Music ve topluluktan hareketli kapak döngüleri aktar</string>
     <string name="settings_canvas_full_bleed">Tam Ekran Kapak</string>
     <string name="settings_canvas_full_bleed_sub">Statik ve hareketli parçalar için uçtan uca tam ekran kapak</string>
     <string name="settings_canvas_gradient_blur">Canvas üzerinde degrade bulanıklık</string>
@@ -219,7 +217,7 @@
     <string name="settings_keep_lyrics_screen_awake">Şarkı Sözlerinde Ekranı Açık Tut</string>
     <string name="settings_keep_lyrics_screen_awake_desc">Şarkı sözlerine bakarken ekranın kapanmasını engelle</string>
     <string name="settings_stop_on_recents">Son Uygulamalardan Kaydırıldığında Oynatmayı Durdur</string>
-    <string name="settings_stop_on_recents_on">LastWave’i Son Uygulamalar’dan kaldırmak oynatmayı durdurur</string>
+    <string name="settings_stop_on_recents_on">Undertone’i Son Uygulamalar’dan kaldırmak oynatmayı durdurur</string>
     <string name="settings_stop_on_recents_off">Son Uygulamalar’dan ayrıldıktan sonra oynatma arka planda devam eder</string>
     <string name="settings_pause_on_zero_volume">Ses Seviyesi 0 Olduğunda Oynatmayı Duraklat</string>
     <string name="settings_pause_on_zero_volume_desc">Medya ses seviyesi 0’a ulaştığında oynatmayı otomatik olarak duraklat</string>
@@ -254,7 +252,7 @@
     <string name="storage_cache_last_cleared">Son temizleme: %1$s • %2$s yer açıldı</string>
     <string name="storage_cache_limit">Önbellek boyutu sınırı</string>
     <string name="storage_cache_limit_summary">Seçilen önbellek sınırı: %1$s • Kullanılabilir en fazla: %2$s. Gerektiğinde en eski önbellek öğeleri kaldırılır; indirilenler hariç tutulur.</string>
-    <string name="storage_quality_note">Kapak görselleri mobil veride daha küçük önizlemeler kullanır. Yüksek çözünürlüklü bir kapak zaten önbellekteyse LastWave bunu yeniden indirmeden tekrar kullanır.</string>
+    <string name="storage_quality_note">Kapak görselleri mobil veride daha küçük önizlemeler kullanır. Yüksek çözünürlüklü bir kapak zaten önbellekteyse Undertone bunu yeniden indirmeden tekrar kullanır.</string>
     <string name="storage_clear_cache">Önbelleği temizle</string>
     <string name="storage_clear_cache_title">Önbelleğe alınan kapak görselleri ve sesler temizlensin mi?</string>
     <string name="storage_clear_cache_message">Bu işlem önbelleğe alınan kapak görsellerini ve akış seslerini kaldırır. İndirilen müzikler cihazınızda kalır.</string>
@@ -484,7 +482,7 @@
     <string name="dialog_clear_all_text">Kimlik bilgileriniz, listeleriniz, indirilen şarkılarınız ve önbelleğe alınmış veriler kaldırılır. Bu işlem geri alınamaz.</string>
     <string name="dialog_clear_all_confirm">Her Şeyi Temizle</string>
     <string name="dialog_disconnect_yt_title">YouTube Music bağlantısı kesilsin mi?</string>
-    <string name="dialog_disconnect_yt_text">Hesabınıza yansıtılan listeler orada kalır, ancak LastWave eşitlemeyi durdurur ve bağlantıyı unutur.</string>
+    <string name="dialog_disconnect_yt_text">Hesabınıza yansıtılan listeler orada kalır, ancak Undertone eşitlemeyi durdurur ve bağlantıyı unutur.</string>
     <string name="dialog_logout_title">Last.fm\'den çıkış yapılsın mı?</string>
     <string name="dialog_logout_text">Listeleriniz ve önbelleğe alınmış verileriniz korunur.</string>
     <!-- Settings Search -->
@@ -682,7 +680,6 @@
     <string name="artist_sort_recent">En yeni</string>
     <string name="artist_sort_known">Bildiğim şarkılar</string>
     <string name="pl_filter_all">Tümü</string>
-    <string name="pl_filter_generated">Oluşturulan</string>
     <string name="pl_filter_ytmusic">YT Music</string>
     <string name="pl_filter_spotify">Spotify</string>
     <string name="pl_filter_imported">İçe aktarılan</string>
@@ -720,7 +717,7 @@
     <string name="menu_start_mix_short">Miks başlat</string>
     <string name="menu_audio_details">Ses ayrıntıları</string>
     <string name="menu_cast_short">Yayınla</string>
-    <string name="settings_jam_title">LastWave Jam</string>
+    <string name="settings_jam_title">Undertone Jam</string>
     <string name="settings_jam_sub">Gerçek zamanlı birlikte dinleyin \u2022 Oturum başlatın veya kodla katılın</string>
     <!-- Playlists screen -->
     <string name="pl_sort_newest">Önce en yeniler</string>
@@ -991,7 +988,7 @@
     <string name="set_lfm_disc_title">Last.fm bağlantısı kesilsin mi?</string>
     <string name="set_lfm_disc_text">Genel scrobble’lar duraklatılır. İstatistikleriniz yerel dinleme geçmişine geçer — hiçbir şey silinmez.</string>
     <string name="set_lfm_disc_btn">Bağlantıyı Kes</string>
-    <string name="set_about_title">LastWave</string>
+    <string name="set_about_title">Undertone</string>
     <string name="set_color_title">Özel Renk</string>
     <string name="set_hue">Ton</string>
     <string name="set_sat">Doygunluk</string>
@@ -1000,7 +997,7 @@
     <string name="set_eq_enable">Ekolayzeri Aç</string>
     <string name="set_eq_custom">Özel</string>
     <string name="set_yt_channel">YouTube Kanalı</string>
-    <string name="set_yt_channel_sub">LastWave’in hangi kanalın kitaplığını, beğenilerini ve geçmişini kullanacağını seçin</string>
+    <string name="set_yt_channel_sub">Undertone’in hangi kanalın kitaplığını, beğenilerini ve geçmişini kullanacağını seçin</string>
     <string name="set_yt_loading">Kanallar yükleniyor…</string>
     <string name="set_yt_empty_title">Kanal bulunamadı</string>
     <string name="set_yt_empty_sub">Bağlantınızı denetleyip tekrar deneyin.</string>
@@ -1038,11 +1035,11 @@
     <string name="set_usb_old">Android 10 veya üstü gerekir</string>
     <string name="set_usb_on">DAC’a doğrudan usbdevfs • Bit-Perfect bunu otomatik açar</string>
     <string name="set_usb_off">Kapalı • USB DAC ve Bit-Perfect (veya bu düğme) gerekir</string>
-    <string name="set_yt_hist_on">Açık • LastWave’de dinledikleriniz (kayıpsız ve indirmeler dahil) YouTube Music geçmişinizde görünür</string>
-    <string name="set_yt_hist_off">Kapalı • LastWave dinlemeleri YouTube Music geçmişine işlenmez</string>
+    <string name="set_yt_hist_on">Açık • Undertone’de dinledikleriniz (kayıpsız ve indirmeler dahil) YouTube Music geçmişinizde görünür</string>
+    <string name="set_yt_hist_off">Kapalı • Undertone dinlemeleri YouTube Music geçmişine işlenmez</string>
     <string name="set_discord_title">Discord Zengin Durum</string>
     <string name="set_discord_on">Açık • parçanız, kalite ve kapak Discord profilinizde görünür</string>
-    <string name="set_discord_off">Kapalı • LastWave Discord profilinizde görünmez</string>
+    <string name="set_discord_off">Kapalı • Undertone Discord profilinizde görünmez</string>
     <string name="set_discord_paused_title">Duraklatıldığında Göster</string>
     <string name="set_discord_paused_on">Açık • Duraklatıldı kartı 10 dakikaya kadar görünür kalır</string>
     <string name="set_discord_paused_off">Kapalı • duraklattığınız anda kart temizlenir</string>
@@ -1071,9 +1068,9 @@
     <string name="toast_sync_fail">Liste eşitleme başarısız: %1$s</string>
     <string name="toast_synced">Yerel JSON’dan %1$d liste eşitlendi</string>
     <string name="toast_restored">%1$d liste geri yüklendi%2$s</string>
-    <string name="toast_newer_backup">Bu yedek daha yeni bir LastWave sürümüyle alındı</string>
-    <string name="toast_not_backup">Bu dosya LastWave yedeğine benzemiyor</string>
-    <string name="toast_not_json">Bu, LastWave yedeği veya liste JSON’u değil</string>
+    <string name="toast_newer_backup">Bu yedek daha yeni bir Undertone sürümüyle alındı</string>
+    <string name="toast_not_backup">Bu dosya Undertone yedeğine benzemiyor</string>
+    <string name="toast_not_json">Bu, Undertone yedeği veya liste JSON’u değil</string>
     <string name="toast_empty_file">Seçilen dosya boş veya okunamıyor</string>
     <string name="toast_restore_fail">Geri yükleme başarısız: %1$s</string>
     <string name="toast_restore_read">Geri yükleme okuma hatası: %1$s</string>
@@ -1317,7 +1314,7 @@
     <string name="lyshare_color_white">Beyaz</string>
     <string name="lyshare_color_black">Siyah</string>
     <string name="lyshare_color_accent">Vurgu</string>
-    <string name="lyshare_color_brand">LastWave Limon Yeşili</string>
+    <string name="lyshare_color_brand">Undertone Limon Yeşili</string>
     <string name="lyshare_accessibility_line_selected">Seçildi, %1$d / %2$d. satır</string>
     <string name="lyshare_accessibility_line_unselected">%1$d / %2$d. satır</string>
     <!-- Remaining screen strings -->
@@ -1438,8 +1435,8 @@
     <string name="autoeq_gain_label">Kazanç (dB)</string>
     <string name="autoeq_q_label">Q</string>
     <string name="signal_label_autoeq">AutoEQ</string>
-    <string name="signal_detail_autoeq">LastWave tarafından düzeltme uygulandı (örnekleri değiştirir, Android mikseri yine atlanır)</string>
-    <string name="signal_verdict_direct_eq">Android mikseri atlandı. LastWave AutoEQ düzeltmenizi uygular, ardından örnekler doğrudan HAL\'e gider.</string>
+    <string name="signal_detail_autoeq">Undertone tarafından düzeltme uygulandı (örnekleri değiştirir, Android mikseri yine atlanır)</string>
+    <string name="signal_verdict_direct_eq">Android mikseri atlandı. Undertone AutoEQ düzeltmenizi uygular, ardından örnekler doğrudan HAL\'e gider.</string>
     <string name="signal_direct_eq">DOĞRUDAN + EQ</string>
     <!-- Recommendations -->
     <string name="settings_section_recommendations">Öneriler</string>
@@ -1464,7 +1461,7 @@
     <string name="recognize_identifying">Tanımlanıyor…</string>
     <string name="recognize_cancel">İptal</string>
     <string name="recognize_close">Kapat</string>
-    <string name="recognize_search">LastWave\'de ara</string>
+    <string name="recognize_search">Undertone\'de ara</string>
     <string name="recognize_error_playback">Bu şarkı açılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="recognize_retry">Tekrar dene</string>
     <string name="recognize_open_settings">Ayarları aç</string>

@@ -1,9 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">LastWave Player</string>
+    <string name="widget_name">Undertone Player</string>
     <string name="widget_description">Capa, detalhes da faixa e controles de reprodução para todos os apps de mídia</string>
-    <string name="widget_obsidian_name">LastWave Vidro Obsidiana</string>
-    <string name="widget_obsidian_description">Player de vidro de obsidiana fosco com profundidade translúcida e borda de cristal</string>
     <!-- Wave home-screen widgets -->
     <string name="wave_widget_strip_name">Strip da Última Onda · 3×1–4×1</string>
     <string name="wave_widget_strip_description">Full-cover player com tipo, anterior, reproduzir, próxima e misturar; redimensionar entre 3×1 e 4×1</string>
@@ -11,7 +9,7 @@
     <string name="wave_widget_glass_description">Um jogador de vidro quadrado fixo com cores de capa, controles de progresso e reprodução</string>
     <string name="wave_widget_circular_name">Circular da última onda de onda · 2×2</string>
     <string name="wave_widget_circular_description">Uma capa circular fixa com um anel de onda e antes, toque e próximos controles</string>
-    <string name="wave_widget_library_name">Grade de Biblioteca LastWave</string>
+    <string name="wave_widget_library_name">Grade de Biblioteca Undertone</string>
     <string name="wave_widget_library_description">Reproduzindo, quatro faixas recentes e acesso rápido; redimensionar entre 3×2 e 4×2</string>
     <string name="wave_widget_recently_played">Reproduzidas recentemente</string>
     <string name="wave_widget_coming_next">A seguir</string>
@@ -49,7 +47,7 @@
     <string name="update_available">Atualização disponível</string>
     <string name="update">Atualizar</string>
     <string name="dismiss_update">Dispensar atualização</string>
-    <string name="update_ready_to_install">LastWave v%1$s pronta para instalar</string>
+    <string name="update_ready_to_install">Undertone v%1$s pronta para instalar</string>
     <!-- Settings -->
     <string name="settings">Configurações</string>
     <string name="settings_section_language">Idioma</string>
@@ -102,7 +100,7 @@
     <string name="app_icon_default">Padrão</string>
     <string name="app_icon_default_sub">Limão Elétrico Original &amp; Verde-azulado de Obsidiana</string>
     <string name="app_icon_desktop">Computadores</string>
-    <string name="app_icon_desktop_sub">Edição da LastWave Desktop Player</string>
+    <string name="app_icon_desktop_sub">Edição da Undertone Desktop Player</string>
     <string name="app_icon_white">Branco puro</string>
     <string name="app_icon_white_sub">Logotipo branco com linhas tiras pretas</string>
     <string name="app_icon_black">Preto de Obsidiana</string>
@@ -192,7 +190,7 @@
     <string name="settings_studio_clarity_on">Som aberto cristalino • detalhes arejados • separação profunda e limpa</string>
     <string name="settings_studio_clarity_off">Saída original sem processamento</string>
     <string name="settings_canvas_enabled">Tela de álbum animado</string>
-    <string name="settings_canvas_enabled_sub">Transmita loops de arte em movimento do Apple Music, Tidal e comunidade</string>
+    <string name="settings_canvas_enabled_sub">Transmita loops de arte em movimento do Apple Music e comunidade</string>
     <string name="settings_canvas_full_bleed">Arte em tela cheia</string>
     <string name="settings_canvas_full_bleed_sub">Arte de ponta a ponta em tela cheia para faixas estáticas e animadas</string>
     <string name="settings_canvas_gradient_blur">Desfoque no gradiente na tela</string>
@@ -254,7 +252,7 @@
     <string name="storage_cache_last_cleared">Último liberado %1$s • %2$s liberado</string>
     <string name="storage_cache_limit">Tamanho máximo do cache</string>
     <string name="storage_cache_limit_summary">Limite de cache selecionado: %1$s • Máximo disponível: %2$s. Itens mais antigos em cache são removidos conforme necessário; downloads são excluídos.</string>
-    <string name="storage_quality_note">Artwork usa miniaturas menores nos dados móveis. Se uma capa de alta resolução já estiver em cache, a LastWave reutiliza-a sem baixá-la novamente.</string>
+    <string name="storage_quality_note">Artwork usa miniaturas menores nos dados móveis. Se uma capa de alta resolução já estiver em cache, a Undertone reutiliza-a sem baixá-la novamente.</string>
     <string name="storage_clear_cache">Limpar cache</string>
     <string name="storage_clear_cache_title">Limpar cache de arte e áudio?</string>
     <string name="storage_clear_cache_message">Isto remove obras de arte em cache e áudio transmitido. Músicas baixadas permanecerão no seu dispositivo.</string>
@@ -484,7 +482,7 @@
     <string name="dialog_clear_all_text">Isso remove credenciais, playlists e dados em cache. Não pode ser desfeito.</string>
     <string name="dialog_clear_all_confirm">Apagar tudo</string>
     <string name="dialog_disconnect_yt_title">Desconectar o YouTube Music?</string>
-    <string name="dialog_disconnect_yt_text">As playlists já espelhadas na sua conta permanecem, mas o LastWave para de sincronizar e esquece a conexão.</string>
+    <string name="dialog_disconnect_yt_text">As playlists já espelhadas na sua conta permanecem, mas o Undertone para de sincronizar e esquece a conexão.</string>
     <string name="dialog_logout_title">Sair do Last.fm?</string>
     <string name="dialog_logout_text">Suas playlists e dados em cache serão mantidos.</string>
     <!-- Settings Search -->
@@ -682,7 +680,6 @@
     <string name="artist_sort_recent">Recente</string>
     <string name="artist_sort_known">Músicas que eu conheço</string>
     <string name="pl_filter_all">TODOS</string>
-    <string name="pl_filter_generated">Gerado</string>
     <string name="pl_filter_ytmusic">Música YT</string>
     <string name="pl_filter_spotify">Spotify</string>
     <string name="pl_filter_imported">Importado</string>
@@ -991,7 +988,7 @@
     <string name="set_lfm_disc_title">Desconectar Last.fm?</string>
     <string name="set_lfm_disc_text">Pausa global. Suas estatísticas mudam para o histórico de audição local – nada é excluído.</string>
     <string name="set_lfm_disc_btn">Desconectar</string>
-    <string name="set_about_title">LastWave</string>
+    <string name="set_about_title">Undertone</string>
     <string name="set_color_title">Cor personalizada</string>
     <string name="set_hue">Matiz</string>
     <string name="set_sat">Saturação</string>
@@ -1000,7 +997,7 @@
     <string name="set_eq_enable">Habilitar equalizador</string>
     <string name="set_eq_custom">Personalizado</string>
     <string name="set_yt_channel">Canal do YouTube</string>
-    <string name="set_yt_channel_sub">Escolha qual biblioteca, curtidas e histórico do canal LastWave usa</string>
+    <string name="set_yt_channel_sub">Escolha qual biblioteca, curtidas e histórico do canal Undertone usa</string>
     <string name="set_yt_loading">Carregando canais…</string>
     <string name="set_yt_empty_title">Nenhum canal encontrado</string>
     <string name="set_yt_empty_sub">Verifique sua conexão e tente novamente.</string>
@@ -1038,11 +1035,11 @@
     <string name="set_usb_old">Requer Android 10 ou mais recente</string>
     <string name="set_usb_on">Direcione usbdevfs para o DAC • Bit-Perfect ativa isso automaticamente</string>
     <string name="set_usb_off">Desligado • Precisa de um DAC USB e Bit-Perfect (ou este botão de alternância)</string>
-    <string name="set_yt_hist_on">Em • músicas que você ouve em LastWave, incluindo downloads e sem perdas, aparecem em seu histórico de YouTube Music</string>
-    <string name="set_yt_hist_off">Desativado • ouvir em LastWave fica fora do seu histórico de YouTube Music</string>
+    <string name="set_yt_hist_on">Em • músicas que você ouve em Undertone, incluindo downloads e sem perdas, aparecem em seu histórico de YouTube Music</string>
+    <string name="set_yt_hist_off">Desativado • ouvir em Undertone fica fora do seu histórico de YouTube Music</string>
     <string name="set_discord_title">Presença rica em discórdia</string>
     <string name="set_discord_on">Em • sua faixa, qualidade e show de capa em seu perfil do Discord</string>
-    <string name="set_discord_off">Desativado • LastWave permanece fora do seu perfil do Discord</string>
+    <string name="set_discord_off">Desativado • Undertone permanece fora do seu perfil do Discord</string>
     <string name="set_discord_paused_title">Mostrar quando pausado</string>
     <string name="set_discord_paused_on">Em • um cartão pausado fica até 10 minutos</string>
     <string name="set_discord_paused_off">Desativado• o cartão limpa assim que você pausar</string>
@@ -1071,9 +1068,9 @@
     <string name="toast_sync_fail">Falha na sincronização da lista de reprodução: %1$s</string>
     <string name="toast_synced">Playlists %1$d sincronizadas do JSON local</string>
     <string name="toast_restored">Lista(s) de reprodução %1$d restauradas%2$s</string>
-    <string name="toast_newer_backup">Este backup foi feito com uma versão mais recente do LastWave</string>
-    <string name="toast_not_backup">Esse arquivo não parece um backup LastWave</string>
-    <string name="toast_not_json">Isso não é um backup LastWave ou JSON de lista de reprodução</string>
+    <string name="toast_newer_backup">Este backup foi feito com uma versão mais recente do Undertone</string>
+    <string name="toast_not_backup">Esse arquivo não parece um backup Undertone</string>
+    <string name="toast_not_json">Isso não é um backup Undertone ou JSON de lista de reprodução</string>
     <string name="toast_empty_file">O arquivo selecionado está vazio ou ilegível</string>
     <string name="toast_restore_fail">Falha na restauração: %1$s</string>
     <string name="toast_restore_read">Erro de leitura de restauração: %1$s</string>
@@ -1317,7 +1314,7 @@
     <string name="lyshare_color_white">Branco</string>
     <string name="lyshare_color_black">Preto</string>
     <string name="lyshare_color_accent">Destaque</string>
-    <string name="lyshare_color_brand">Lima LastWave</string>
+    <string name="lyshare_color_brand">Lima Undertone</string>
     <string name="lyshare_accessibility_line_selected">Selecionada, linha %1$d de %2$d</string>
     <string name="lyshare_accessibility_line_unselected">Linha %1$d de %2$d</string>
     <!-- Remaining screen strings -->
@@ -1438,8 +1435,8 @@
     <string name="autoeq_gain_label">Ganho (dB)</string>
     <string name="autoeq_q_label">PQ</string>
     <string name="signal_label_autoeq">AutoEQ</string>
-    <string name="signal_detail_autoeq">Correção aplicada pela LastWave (altera as amostras, o mixer do Android ainda passa ao longo)</string>
-    <string name="signal_verdict_direct_eq">O mixer do Android ignorou. A LastWave aplica a sua correção AutoEQ, então as amostras vão direto para o HAL.</string>
+    <string name="signal_detail_autoeq">Correção aplicada pela Undertone (altera as amostras, o mixer do Android ainda passa ao longo)</string>
+    <string name="signal_verdict_direct_eq">O mixer do Android ignorou. A Undertone aplica a sua correção AutoEQ, então as amostras vão direto para o HAL.</string>
     <string name="signal_direct_eq">DIRETO + EQ</string>
     <!-- Recommendations -->
     <string name="settings_section_recommendations">Recomendações</string>

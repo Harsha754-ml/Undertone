@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android 原生觸覺"</string>
     <string name="profile_settings_sub" formatted="false">"应用程序首选项和音频选项"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"在瀏覽器中批准。您可以隨時斷開連線—統計資料在本地繼續運作。"</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"先詢問 Spotify，然後再問 Apple Music、Tidal 和社區藝術作品"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"先詢問 Spotify，然後再問 Apple Music 和社區藝術作品"</string>
     <string name="player_audio_controls" formatted="false">"音訊控制"</string>
     <string name="set_automix" formatted="false">"自動混音"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"自動播放類似歌曲"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"印度"</string>
     <string name="player_intensity" formatted="false">"強度"</string>
     <string name="profile_join_support" formatted="false">"加入支持"</string>
-    <string name="set_sync_library_sub" formatted="false">"讓您的 YouTube 音樂庫與 LastWave 保持同步"</string>
+    <string name="set_sync_library_sub" formatted="false">"讓您的 YouTube 音樂庫與 Undertone 保持同步"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm 只允許透過簽章工作階段進行記錄，而無需瀏覽器即可取得會話的唯一方法是使用密碼。它透過 HTTPS 直接傳送到 Last.fm 一次，並且從不儲存。"</string>
     <string name="set_sync_retry" formatted="false">"上次傳遞失敗 — 將自動重試"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"主唱樂句 · 300–3,200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • 可能的匹配"</string>
     <string name="player_linked" formatted="false">"連結"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; 本地數據</string>
     <string name="stats_import_hint">將您的 ListenBrainz 監聽直接匯入本地統計資料。</string>
     <string name="stats_empty">您的下一次聆聽將開始故事</string>
-    <string name="stats_empty_local">在 LastWave 中播放音樂，或透過「設定 -&gt; Scrobblers -&gt; ListenBrainz」儲存您的 ListenBrainz 歷史記錄。</string>
+    <string name="stats_empty_local">在 Undertone 中播放音樂，或透過「設定 -&gt; Scrobblers -&gt; ListenBrainz」儲存您的 ListenBrainz 歷史記錄。</string>
     <string name="stats_empty_remote">此範圍內沒有過時的收聽。一直嘗試或選擇其他來源。</string>
     <string name="stats_timeline">聆聽時間表</string>
     <string name="stats_bar_hint">點擊一個長條圖即可查看其值</string>

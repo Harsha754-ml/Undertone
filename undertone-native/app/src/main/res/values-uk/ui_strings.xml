@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android-нативна тактика"</string>
     <string name="profile_settings_sub" formatted="false">"Налаштування додатків і опції аудіо"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Затвердити в своєму браузері. Ви можете відключити в будь-який час - статистика продовжує працювати локально."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Спершу запитайте Spotify перед Apple Music, Tidal та громадською роботою"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Спершу запитайте Spotify перед Apple Music та громадською роботою"</string>
     <string name="player_audio_controls" formatted="false">"Керування звуком"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Автовідтворення подібних пісень"</string>
@@ -193,7 +193,7 @@
     <string name="set_india" formatted="false">"Індія"</string>
     <string name="player_intensity" formatted="false">"Яскравість"</string>
     <string name="profile_join_support" formatted="false">"Приєднатися до служби підтримки"</string>
-    <string name="set_sync_library_sub" formatted="false">"Тримайте вашу YT музичну бібліотеку синхронізованою з LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Тримайте вашу YT музичну бібліотеку синхронізованою з Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm дозволяє лише скробляти через підписані сесії, та єдиний спосіб без браузера має ваш пароль. Воно відправляється один раз, безпосередньо в Last.fm по HTTPS, і ніколи не зберігається."</string>
     <string name="set_sync_retry" formatted="false">"Останній абонемент не вдався — автоматично повториться"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; локальні дані</string>
     <string name="stats_import_hint">Імпортуйте ваш ListenBrainz прямо у локальній статистиці.</string>
     <string name="stats_empty">Ваше наступне прослуховування розпочинає історію</string>
-    <string name="stats_empty_local">Грайте музику в LastWave, або збережіть свою історію ListenBrainz за параметрами -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Грайте музику в Undertone, або збережіть свою історію ListenBrainz за параметрами -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">На цьому етапі немає застарілих лих. Спробуйте весь час або виберіть інше джерело.</string>
     <string name="stats_timeline">Часова шкала</string>
     <string name="stats_bar_hint">Торкніться панелі щоб побачити його значення</string>

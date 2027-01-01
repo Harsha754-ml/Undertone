@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">Odtwarzacz LastWave</string>
+    <string name="widget_name">Odtwarzacz Undertone</string>
     <string name="widget_description">Praca, szczegóły śladu i kontrola odtwarzania dla każdej aplikacji multimedialnej</string>
-    <string name="widget_obsidian_name">Szkło Obsydianu LastWave</string>
-    <string name="widget_obsidian_description">Zamarznięty obsydianowy gracz ze szkła o przezroczystej głębokości i kryształowej obręczy</string>
     <!-- Wave home-screen widgets -->
-    <string name="wave_widget_strip_name">Pasek LastWave · 3×1-4×1</string>
+    <string name="wave_widget_strip_name">Pasek Undertone · 3×1-4×1</string>
     <string name="wave_widget_strip_description">Pełna okładka odtwarzacza z podobnymi, poprzednimi, odtwarzanymi, następnymi i przetasowanymi; rozmiar między 3 × 1 a 4 × 1</string>
-    <string name="wave_widget_glass_name">Szkło LastWave · 2×2</string>
+    <string name="wave_widget_glass_name">Szkło Undertone · 2×2</string>
     <string name="wave_widget_glass_description">Kwadratowy gracz ze szkła o kolorach okładek, kontrolach postępu i odtwarzania</string>
-    <string name="wave_widget_circular_name">Kółko falowe LastWave · 2×2</string>
+    <string name="wave_widget_circular_name">Kółko falowe Undertone · 2×2</string>
     <string name="wave_widget_circular_description">Stała okrągła osłona z pierścieniem falowym i poprzednią, zagraj i następne urządzenia sterujące</string>
-    <string name="wave_widget_library_name">Siatka Biblioteki LastWave</string>
+    <string name="wave_widget_library_name">Siatka Biblioteki Undertone</string>
     <string name="wave_widget_library_description">Teraz odtwarzane, cztery ostatnie utwory i szybki dostęp; rozmiar pomiędzy 3 × 2 a 4 × 2</string>
     <string name="wave_widget_recently_played">Ostatnio odtwarzane</string>
     <string name="wave_widget_coming_next">Najbliższe</string>
@@ -36,7 +34,7 @@
     <string name="wave_widget_playlist_recent">Najnowsze</string>
     <string name="wave_widget_playlist_most_played">Najczęściej odtwarzane</string>
     <string name="wave_widget_preview_title">Prąd o północy</string>
-    <string name="wave_widget_preview_artist">Radio LastWave</string>
+    <string name="wave_widget_preview_artist">Radio Undertone</string>
     <string name="wave_widget_preview_next_one">Później &#183; Lumen</string>
     <string name="wave_widget_preview_next_two">Niski Tide &#183; Nocturne</string>
     <string name="wave_widget_preview_next_three">Bloom sygnału &#183; Łuk</string>
@@ -49,7 +47,7 @@
     <string name="update_available">Dostępna aktualizacja</string>
     <string name="update">Aktualizuj</string>
     <string name="dismiss_update">Odrzuć aktualizację</string>
-    <string name="update_ready_to_install">LastWave v%1$s jest gotowy do instalacji</string>
+    <string name="update_ready_to_install">Undertone v%1$s jest gotowy do instalacji</string>
     <!-- Settings -->
     <string name="settings">Ustawienia</string>
     <string name="settings_section_language">Język</string>
@@ -102,12 +100,12 @@
     <string name="app_icon_default">Domyślny</string>
     <string name="app_icon_default_sub">Oryginalny wapień elektryczny &amp; Obsydian</string>
     <string name="app_icon_desktop">Pulpit</string>
-    <string name="app_icon_desktop_sub">Edycja Playera LastWave</string>
+    <string name="app_icon_desktop_sub">Edycja Playera Undertone</string>
     <string name="app_icon_white">Czysty biały</string>
     <string name="app_icon_white_sub">Białe logo z czarnymi liniami paskowymi</string>
     <string name="app_icon_black">Czarny Obsydian</string>
     <string name="app_icon_black_sub">Czarne logo z białymi liniami paska</string>
-    <string name="settings_lastwave_theme">Motyw Podpisu LastWave</string>
+    <string name="settings_lastwave_theme">Motyw Podpisu Undertone</string>
     <string name="settings_lastwave_theme_sub">Paleta logo Bespoe • Elektryczny wapień &amp; Obsydian Teal</string>
     <string name="settings_amoled">Tryb AMOLED</string>
     <string name="settings_amoled_sub">Czyste czarne tło (tylko tryb łuku)</string>
@@ -192,7 +190,7 @@
     <string name="settings_studio_clarity_on">Dźwięk otwarty w krysztale przezroczysty • szczegółowość powietrza • głębokie czyste rozdzielenie</string>
     <string name="settings_studio_clarity_off">Oryginalne dane wyjściowe bez kształtu</string>
     <string name="settings_canvas_enabled">Animowane płótno albumu</string>
-    <string name="settings_canvas_enabled_sub">Pętle grafiki strumieni z Apple Music, Tidal i społeczności</string>
+    <string name="settings_canvas_enabled_sub">Pętle grafiki strumieni z Apple Music i społeczności</string>
     <string name="settings_canvas_full_bleed">Grafika pełnoekranowa</string>
     <string name="settings_canvas_full_bleed_sub">Pełnoekranowa grafika od krawędzi do statycznych i animowanych utworów</string>
     <string name="settings_canvas_gradient_blur">Gradientne rozmycie na płótnie</string>
@@ -219,7 +217,7 @@
     <string name="settings_keep_lyrics_screen_awake">Zachowaj ekran wybudzony na tekście</string>
     <string name="settings_keep_lyrics_screen_awake_desc">Zapobiegaj wyłączeniu ekranu podczas przeglądania tekstów</string>
     <string name="settings_stop_on_recents">Zatrzymaj odtwarzanie po przesunięciu palcem poza drogę</string>
-    <string name="settings_stop_on_recents_on">Usuwanie LastWave z odtwarzania ostatnich aplikacji</string>
+    <string name="settings_stop_on_recents_on">Usuwanie Undertone z odtwarzania ostatnich aplikacji</string>
     <string name="settings_stop_on_recents_off">Odtwarzanie trwa w tle po opuszczeniu ostatnich aplikacji</string>
     <string name="settings_pause_on_zero_volume">Wstrzymaj odtwarzanie przy głośności 0</string>
     <string name="settings_pause_on_zero_volume_desc">Automatycznie wstrzymuj odtwarzanie, gdy głośność multimediów osiągnie 0</string>
@@ -254,7 +252,7 @@
     <string name="storage_cache_last_cleared">Ostatnio wyczyszczone %1$s • Zwolnione %2$s</string>
     <string name="storage_cache_limit">Limit rozmiaru pamięci podręcznej</string>
     <string name="storage_cache_limit_summary">Wybrany limit pamięci: %1$s • Maksymalna dostępna: %2$s. Najstarsze buforowane elementy są usuwane w razie potrzeby; pobieranie jest wykluczone.</string>
-    <string name="storage_quality_note">Praca używa mniejszych miniatur na danych mobilnych. Jeśli okładka o wysokiej rozdzielczości jest już buforowana, LastWave ponownie wykorzystuje ją bez ponownego pobierania.</string>
+    <string name="storage_quality_note">Praca używa mniejszych miniatur na danych mobilnych. Jeśli okładka o wysokiej rozdzielczości jest już buforowana, Undertone ponownie wykorzystuje ją bez ponownego pobierania.</string>
     <string name="storage_clear_cache">Usuń pamięć podręczną</string>
     <string name="storage_clear_cache_title">Wyczyścić pamięć podręczną i audio?</string>
     <string name="storage_clear_cache_message">Spowoduje to usunięcie pamięci podręcznej grafiki i strumieniowego dźwięku. Pobrana muzyka pozostanie na Twoim urządzeniu.</string>
@@ -484,7 +482,7 @@
     <string name="dialog_clear_all_text">To usuwa Twoje poświadczenia, playlisty, pobrane utwory i pamięci podręcznej. Tego nie można cofnąć.</string>
     <string name="dialog_clear_all_confirm">Wyczyść wszystko</string>
     <string name="dialog_disconnect_yt_title">Odłączyć muzykę YouTube?</string>
-    <string name="dialog_disconnect_yt_text">Listy odtwarzania są już skopiowane do Twojego konta, ale LastWave zatrzymuje synchronizację i zapomina połączenia.</string>
+    <string name="dialog_disconnect_yt_text">Listy odtwarzania są już skopiowane do Twojego konta, ale Undertone zatrzymuje synchronizację i zapomina połączenia.</string>
     <string name="dialog_logout_title">Wylogować się z Last.fm?</string>
     <string name="dialog_logout_text">Twoje playlisty i dane w pamięci podręcznej zostaną zachowane.</string>
     <!-- Settings Search -->
@@ -684,7 +682,6 @@
     <string name="artist_sort_recent">Najnowsze</string>
     <string name="artist_sort_known">Utwory, które znam</string>
     <string name="pl_filter_all">Wszystkie</string>
-    <string name="pl_filter_generated">Wygenerowane</string>
     <string name="pl_filter_ytmusic">Muzyka YT</string>
     <string name="pl_filter_spotify">Spotify</string>
     <string name="pl_filter_imported">Zaimportowano</string>
@@ -722,7 +719,7 @@
     <string name="menu_start_mix_short">Rozpocznij mieszaninę</string>
     <string name="menu_audio_details">Szczegóły dźwięku</string>
     <string name="menu_cast_short">Sztaby i pręty ze stali nierdzewnej</string>
-    <string name="settings_jam_title">Jam LastWave</string>
+    <string name="settings_jam_title">Jam Undertone</string>
     <string name="settings_jam_sub">Słuchaj razem w czasie rzeczywistym \u2022 Host lub dołącz do kodu</string>
     <!-- Playlists screen -->
     <string name="pl_sort_newest">Najnowsze od</string>
@@ -1002,7 +999,7 @@
     <string name="set_eq_enable">Włącz korektor</string>
     <string name="set_eq_custom">Własny</string>
     <string name="set_yt_channel">Kanał YouTube</string>
-    <string name="set_yt_channel_sub">Wybierz bibliotekę kanału, jak &amp; historia LastWave</string>
+    <string name="set_yt_channel_sub">Wybierz bibliotekę kanału, jak &amp; historia Undertone</string>
     <string name="set_yt_loading">Ładowanie kanałów…</string>
     <string name="set_yt_empty_title">Nie znaleziono kanałów</string>
     <string name="set_yt_empty_sub">Sprawdź swoje połączenie, a następnie spróbuj ponownie.</string>
@@ -1040,11 +1037,11 @@
     <string name="set_usb_old">Wymaga Androida 10 lub nowszego</string>
     <string name="set_usb_on">Bezpośredni usbdevf do DAC • Bit-Perfect powoduje to automatycznie</string>
     <string name="set_usb_off">Wyłączony • Potrzebuje USB DAC i Bit-Perfect (lub tego przełącznika)</string>
-    <string name="set_yt_hist_on">Włącz: • utwory, które słuchasz w LastWave, w tym bezstratne pobieranie &amp; pojawiają się w historii muzyki YouTube</string>
-    <string name="set_yt_hist_off">Wyłączony • słuchanie LastWave pozostaje poza historią muzyki YouTube</string>
+    <string name="set_yt_hist_on">Włącz: • utwory, które słuchasz w Undertone, w tym bezstratne pobieranie &amp; pojawiają się w historii muzyki YouTube</string>
+    <string name="set_yt_hist_off">Wyłączony • słuchanie Undertone pozostaje poza historią muzyki YouTube</string>
     <string name="set_discord_title">Wzbogacona obecność Discorda</string>
     <string name="set_discord_on">Na • twoja ścieżka, jakość i okładka pokazywane w profilu Discorda</string>
-    <string name="set_discord_off">Off • LastWave pozostaje poza Twoim profilem Discorda</string>
+    <string name="set_discord_off">Off • Undertone pozostaje poza Twoim profilem Discorda</string>
     <string name="set_discord_paused_title">Pokaż po wstrzymaniu</string>
     <string name="set_discord_paused_on">• Wstrzymana karta pozostaje do 10 minut</string>
     <string name="set_discord_paused_off">• Karta wyczyści się natychmiast po wstrzymaniu</string>
@@ -1073,9 +1070,9 @@
     <string name="toast_sync_fail">Synchronizacja listy odtwarzania nie powiodła się: %1$s</string>
     <string name="toast_synced">Zsynchronizowano %1$d playlist(y) z lokalnego JSON</string>
     <string name="toast_restored">Przywrócono %1$d listy odtwarzania%2$s</string>
-    <string name="toast_newer_backup">Ta kopia zapasowa została wykonana z nowszą wersją LastWave</string>
-    <string name="toast_not_backup">Ten plik nie wygląda na kopię zapasową LastWave</string>
-    <string name="toast_not_json">To nie jest kopia zapasowa LastWave lub lista odtwarzania JSON</string>
+    <string name="toast_newer_backup">Ta kopia zapasowa została wykonana z nowszą wersją Undertone</string>
+    <string name="toast_not_backup">Ten plik nie wygląda na kopię zapasową Undertone</string>
+    <string name="toast_not_json">To nie jest kopia zapasowa Undertone lub lista odtwarzania JSON</string>
     <string name="toast_empty_file">Wybrany plik jest pusty lub nieczytelny</string>
     <string name="toast_restore_fail">Przywracanie nie powiodło się: %1$s</string>
     <string name="toast_restore_read">Błąd przywracania: %1$s</string>
@@ -1319,7 +1316,7 @@
     <string name="lyshare_color_white">Biały</string>
     <string name="lyshare_color_black">Czarny</string>
     <string name="lyshare_color_accent">Akcent</string>
-    <string name="lyshare_color_brand">Limonka LastWave</string>
+    <string name="lyshare_color_brand">Limonka Undertone</string>
     <string name="lyshare_accessibility_line_selected">Zaznaczone, linia %1$d %2$d</string>
     <string name="lyshare_accessibility_line_unselected">Linia %1$d %2$d</string>
     <!-- Remaining screen strings -->
@@ -1440,8 +1437,8 @@
     <string name="autoeq_gain_label">Zysk (dB)</string>
     <string name="autoeq_q_label">Q</string>
     <string name="signal_label_autoeq">AutoEQ</string>
-    <string name="signal_detail_autoeq">Korekta zastosowana przez LastWave (zmienia przykłady, mikser Android nadal omijany)</string>
-    <string name="signal_verdict_direct_eq">Android mixer został pominięty. LastWave stosuje korektę AutoEQ, a następnie próbki idą prosto do HAL.</string>
+    <string name="signal_detail_autoeq">Korekta zastosowana przez Undertone (zmienia przykłady, mikser Android nadal omijany)</string>
+    <string name="signal_verdict_direct_eq">Android mixer został pominięty. Undertone stosuje korektę AutoEQ, a następnie próbki idą prosto do HAL.</string>
     <string name="signal_direct_eq">BEZPOŚREDNIE + EFS</string>
     <!-- Recommendations -->
     <string name="settings_section_recommendations">Zalecenia</string>
@@ -1466,7 +1463,7 @@
     <string name="recognize_identifying">Identyfikacja…</string>
     <string name="recognize_cancel">Anuluj</string>
     <string name="recognize_close">Zamknij</string>
-    <string name="recognize_search">Szukaj w LastWave</string>
+    <string name="recognize_search">Szukaj w Undertone</string>
     <string name="recognize_error_playback">Ta piosenka nie może zostać otwarta. Sprawdź swoje połączenie i spróbuj ponownie.</string>
     <string name="recognize_retry">Spróbuj ponownie</string>
     <string name="recognize_open_settings">Otwórz ustawienia</string>

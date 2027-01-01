@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Αρρενωπή ιθαγενική απτική"</string>
     <string name="profile_settings_sub" formatted="false">"Προτιμήσεις εφαρμογών και επιλογές ήχου"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Εγκρίνετε στον περιηγητή σας. Μπορείτε να αποσυνδεθείτε οποιαδήποτε στιγμή - Τα στατιστικά συνεχίζουν να λειτουργούν τοπικά."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Ρωτήστε το Spotify πρώτα, πριν από το Apple Music, Tidal και κοινότητα έργα τέχνης"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Ρωτήστε το Spotify πρώτα, πριν από το Apple Music και κοινότητα έργα τέχνης"</string>
     <string name="player_audio_controls" formatted="false">"Στοιχεία ελέγχου ήχου"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Αυτόματη αναπαραγωγή παρόμοιων τραγουδιών"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"Ινδία"</string>
     <string name="player_intensity" formatted="false">"Ένταση"</string>
     <string name="profile_join_support" formatted="false">"Υποστήριξη Συμμετοχής"</string>
-    <string name="set_sync_library_sub" formatted="false">"Κρατήστε τη βιβλιοθήκη YT Music συγχρονισμένη με το LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Κρατήστε τη βιβλιοθήκη YT Music συγχρονισμένη με το Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Το Last.fm επιτρέπει μόνο scrobbling μέσω υπογεγραμμένης συνεδρίας και ο μόνος τρόπος για να αποκτήσετε ένα χωρίς πρόγραμμα περιήγησης είναι με τον κωδικό πρόσβασής σας. Αποστέλλεται μία φορά, απευθείας στο Last.fm μέσω HTTPS, και δεν αποθηκεύτηκε ποτέ."</string>
     <string name="set_sync_retry" formatted="false">"Το τελευταίο πέρασμα απέτυχε - θα ξαναπροσπαθήσει αυτόματα"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Φράση κύριων φωνητικών · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • πιθανό ταίριασμα"</string>
     <string name="player_linked" formatted="false">"Συνδεδεμένο"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Τοπικά δεδομένα</string>
     <string name="stats_import_hint">Εισαγάγετε ListenBrainz σας ακούει απευθείας στα τοπικά στατιστικά.</string>
     <string name="stats_empty">Η επόμενη ακρόασή σας ξεκινά την ιστορία</string>
-    <string name="stats_empty_local">Αναπαραγωγή μουσικής στο LastWave, ή αποθήκευση του ιστορικού σας ListenBrainz από τις Ρυθμίσεις -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Αναπαραγωγή μουσικής στο Undertone, ή αποθήκευση του ιστορικού σας ListenBrainz από τις Ρυθμίσεις -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Δεν υπάρχει καμία ημερομηνία ακρόασης σε αυτό το εύρος. Δοκιμάστε όλη την ώρα ή επιλέξτε μια άλλη πηγή.</string>
     <string name="stats_timeline">Χρονολόγιο ακρόασης</string>
     <string name="stats_bar_hint">Πατήστε μια μπάρα για να δείτε την τιμή της</string>

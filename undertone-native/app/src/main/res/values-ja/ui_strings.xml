@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Androidネイティブハプティックス"</string>
     <string name="profile_settings_sub" formatted="false">"アプリの設定と音声オプション"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"ブラウザで承認します。いつでも切断できます — 統計はローカルで動作し続けます。"</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music、Tidal、コミュニティアートワークの前にSpotifyに聞いてみましょう"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music、コミュニティアートワークの前にSpotifyに聞いてみましょう"</string>
     <string name="player_audio_controls" formatted="false">"オーディオコントロール"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"同様の曲を自動再生する"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"インド"</string>
     <string name="player_intensity" formatted="false">"強度"</string>
     <string name="profile_join_support" formatted="false">"サポートに参加"</string>
-    <string name="set_sync_library_sub" formatted="false">"YT Music ライブラリを LastWave と同期してください"</string>
+    <string name="set_sync_library_sub" formatted="false">"YT Music ライブラリを Undertone と同期してください"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm は署名されたセッションを通してのみscrobbling を許可し、ブラウザなしで得る唯一の方法はあなたのパスワードである。 HTTPS経由でLast.fmに直接送信され、保存されることはありません。"</string>
     <string name="set_sync_retry" formatted="false">"最終パスに失敗しました — 自動的に再試行されます"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"リードボーカルフレーズ· 300–3,200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • おそらく一致する"</string>
     <string name="player_linked" formatted="false">"リンク"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; ローカルデータ</string>
     <string name="stats_import_hint">ListenBrainzをローカル統計に直接インポートします。</string>
     <string name="stats_empty">次のリスニングはストーリーを開始します</string>
-    <string name="stats_empty_local">LastWaveで音楽を再生するか、設定からListenBrainzの履歴を保存します -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Undertoneで音楽を再生するか、設定からListenBrainzの履歴を保存します -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">この範囲には日付がありません。すべての時間を試すか、別のソースを選択してください。</string>
     <string name="stats_timeline">タイムラインを再生中</string>
     <string name="stats_bar_hint">バーをタップして値を表示</string>

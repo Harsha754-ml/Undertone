@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Android mahalliy haptikasi"</string>
     <string name="profile_settings_sub" formatted="false">"Ilova sozlamalari va audio parametrlari"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Brauzeringizda tasdiqlang. Istalgan vaqtda uzishingiz mumkin — Statistika mahalliy rejimda ishlashda davom etadi."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music, Tidal va hamjamiyat sanʼat asarlaridan oldin Spotifydan soʻrang"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Apple Music va hamjamiyat sanʼat asarlaridan oldin Spotifydan soʻrang"</string>
     <string name="player_audio_controls" formatted="false">"Audio boshqaruvlari"</string>
     <string name="set_automix" formatted="false">"Avtomatik aralashtirish"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Shu kabi qoʻshiqlarni avtomatik ijro etish"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"Hindiston"</string>
     <string name="player_intensity" formatted="false">"Intensivlik"</string>
     <string name="profile_join_support" formatted="false">"Qo'llab-quvvatlash xizmatiga qo'shiling"</string>
-    <string name="set_sync_library_sub" formatted="false">"YT Music kutubxonangizni LastWave bilan sinxronlashtiring"</string>
+    <string name="set_sync_library_sub" formatted="false">"YT Music kutubxonangizni Undertone bilan sinxronlashtiring"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm faqat imzolangan seans orqali scrobbing imkonini beradi va brauzersiz olishning yagona yo'li - parolingiz bilan. U HTTPS orqali to‘g‘ridan-to‘g‘ri Last.fmga bir marta yuboriladi va hech qachon saqlanmaydi."</string>
     <string name="set_sync_retry" formatted="false">"Oxirgi o'tish muvaffaqiyatsiz tugadi - avtomatik ravishda qayta urinib ko'radi"</string>
-    <string name="profile_lastwave_discord" formatted="false">"LastWave Discord"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Undertone Discord"</string>
     <string name="haptics_vocals_sub" formatted="false">"Ovozli iboralar · 300–3200 Gts"</string>
     <string name="player_likely_match" formatted="false">" • mos kelishi mumkin"</string>
     <string name="player_linked" formatted="false">"Bog'langan"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Mahalliy ma\'lumotlar</string>
     <string name="stats_import_hint">ListenBrainz tinglashlarini bevosita mahalliy statistikaga import qiling.</string>
     <string name="stats_empty">Keyingi tinglashingiz hikoyani boshlaydi</string>
-    <string name="stats_empty_local">LastWave da musiqa tinglang yoki Sozlamalar -&gt; Scrobblers -&gt; ListenBrainz orqali ListenBrainz tarixini saqlang.</string>
+    <string name="stats_empty_local">Undertone da musiqa tinglang yoki Sozlamalar -&gt; Scrobblers -&gt; ListenBrainz orqali ListenBrainz tarixini saqlang.</string>
     <string name="stats_empty_remote">Bu diapazonda sanasi koʻrsatilgan tinglovlar yoʻq. Hamma vaqtni sinab ko\'ring yoki boshqa manba tanlang.</string>
     <string name="stats_timeline">Tinglash xronologiyasi</string>
     <string name="stats_bar_hint">Qiymatini ko\'rish uchun chiziq ustiga bosing</string>

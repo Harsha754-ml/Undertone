@@ -8,4 +8,5 @@
     <string name="connecting_phone">Connecting to phone…</string>
     <string name="storage_cache_title">Offline Cache Limit</string>
     <string name="clear_cache">Clear Download Cache</string>
+    <string name="watch_only">This is the Undertone app for watches. Install the phone version of Undertone on this device.</string>
 </resources>

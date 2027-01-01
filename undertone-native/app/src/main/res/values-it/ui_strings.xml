@@ -101,7 +101,7 @@
     <string name="player_android_native_haptics" formatted="false">"Appassionamento nativo Android"</string>
     <string name="profile_settings_sub" formatted="false">"Preferenze app e opzioni audio"</string>
     <string name="set_scrobbler_browser_approval_sub" formatted="false">"Approva nel tuo browser. Puoi disconnetterti in qualsiasi momento — Le statistiche continuano a funzionare localmente."</string>
-    <string name="set_prefer_canvas_sub" formatted="false">"Chiedi a Spotify prima, prima di Apple Music, Tidal e community artwork"</string>
+    <string name="set_prefer_canvas_sub" formatted="false">"Chiedi a Spotify prima, prima di Apple Music e community artwork"</string>
     <string name="player_audio_controls" formatted="false">"Controlli audio"</string>
     <string name="set_automix" formatted="false">"AutoMix"</string>
     <string name="set_autoplay_similar_songs" formatted="false">"Riproduci automaticamente brani simili"</string>
@@ -193,11 +193,11 @@
     <string name="set_india" formatted="false">"India"</string>
     <string name="player_intensity" formatted="false">"Intensità"</string>
     <string name="profile_join_support" formatted="false">"Unisciti Al Supporto"</string>
-    <string name="set_sync_library_sub" formatted="false">"Mantieni la tua libreria YT Music sincronizzata con LastWave"</string>
+    <string name="set_sync_library_sub" formatted="false">"Mantieni la tua libreria YT Music sincronizzata con Undertone"</string>
     <string name="player_kick_cue_value_ms">"KICK CUE +%1$sms"</string>
     <string name="auth_lastfm_password_privacy_sub" formatted="false">"Last.fm permette di scrobbling solo attraverso una sessione firmata e l'unico modo per ottenerne uno senza browser è con la password. Viene inviato una volta, direttamente a Last.fm su HTTPS, e non viene mai memorizzato."</string>
     <string name="set_sync_retry" formatted="false">"Ultimo passaggio fallito — riproverà automaticamente"</string>
-    <string name="profile_lastwave_discord" formatted="false">"Discord LastWave"</string>
+    <string name="profile_lastwave_discord" formatted="false">"Discord Undertone"</string>
     <string name="haptics_vocals_sub" formatted="false">"Fraseggio vocale principale · 300–3.200 Hz"</string>
     <string name="player_likely_match" formatted="false">" • probabile corrispondenza"</string>
     <string name="player_linked" formatted="false">"Collegato"</string>
@@ -350,7 +350,7 @@
     <string name="stats_import_title">ListenBrainz -&gt; Dati locali</string>
     <string name="stats_import_hint">Importa il tuo ListenBrainz ascolta direttamente nelle statistiche locali.</string>
     <string name="stats_empty">Il tuo prossimo ascolto inizia la storia</string>
-    <string name="stats_empty_local">Riproduci musica in LastWave, o salva la cronologia di ListenBrainz da Impostazioni -&gt; Scrobblers -&gt; ListenBrainz.</string>
+    <string name="stats_empty_local">Riproduci musica in Undertone, o salva la cronologia di ListenBrainz da Impostazioni -&gt; Scrobblers -&gt; ListenBrainz.</string>
     <string name="stats_empty_remote">Non ci sono ascolti datati in questo intervallo. Prova tutto il tempo o scegli un\'altra sorgente.</string>
     <string name="stats_timeline">Timeline di ascolto</string>
     <string name="stats_bar_hint">Tocca una barra per vedere il suo valore</string>
